@@ -1,0 +1,31 @@
+project:
+  name: ImageTrace
+  seed: 42
+dataset:
+  archive: data/raw/references_0.zip
+  raw_dir: data/raw/images
+  query_dir: data/queries
+  reference_count: 48000
+  heldout_count: 2000
+queries:
+  positive_sources_per_split: 250
+  negative_sources_per_split: 1000
+  transformations: [crop, resize, rotate, jpeg]
+spark:
+  master: "local[*]"
+  shuffle_partitions: 16
+phash:
+  hash_size: 8
+sscd:
+  model_path: models/sscd_disc_mixup.torchscript.pt
+  embedding_dim: 512
+  image_size: 320
+  batch_size: 16
+  device: auto
+search:
+  top_k: 5
+  exact_batch_size: 64
+  lsh_seed: 42
+experiments:
+  reference_sizes: [1000, 5000, 10000, 25000, 48000]
+  repetitions: 3

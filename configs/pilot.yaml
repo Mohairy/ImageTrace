@@ -1,0 +1,15 @@
+# Overrides default.yaml for the 500-source pilot.
+dataset:
+  reference_count: 480
+  heldout_count: 20
+queries:
+  positive_sources_per_split: 10
+  negative_sources_per_split: 10
+spark:
+  shuffle_partitions: 4
+sscd:
+  batch_size: 4
+search:
+  exact_batch_size: 16
+experiments:
+  reference_sizes: [40, 100, 250, 480]

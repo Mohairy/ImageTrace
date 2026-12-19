@@ -1,0 +1,11 @@
+# Target: Python 3.11, Java 17 for Spark. Direct dependency pins.
+numpy==1.26.4
+Pillow==11.1.0
+ImageHash==4.3.2
+torch==2.5.1
+torchvision==0.20.1
+pyspark==3.5.4
+pyarrow==18.1.0
+PyYAML==6.0.2
+pytest==8.3.4
+matplotlib==3.9.4

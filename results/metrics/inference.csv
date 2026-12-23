@@ -1,0 +1,5 @@
+device,batch_size,images,seconds,images_per_second,failures,hardware,cpu_threads,preprocessing_workers,first_image_id,last_image_id,torch_version
+cpu,4,64,32.447721100004856,1.9724035411531697,0,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",4,1,R000001,R000064,2.11.0+cu128
+cpu,16,64,28.586902800001553,2.238787477179813,0,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",4,1,R000001,R000064,2.11.0+cu128
+cuda,4,64,2.29548110000178,27.880865584103645,0,NVIDIA GeForce RTX 3050 6GB Laptop GPU,1,4,R000001,R000064,2.11.0+cu128
+cuda,16,64,1.4704790000032517,43.523232905643994,0,NVIDIA GeForce RTX 3050 6GB Laptop GPU,1,4,R000001,R000064,2.11.0+cu128

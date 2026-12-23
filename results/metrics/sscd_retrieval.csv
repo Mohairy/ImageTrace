@@ -1,0 +1,5 @@
+method,split,reference_size,query_count,recall_at_1,recall_at_5,candidate_count,candidate_fraction,search_seconds,index_seconds,max_cosine_error
+sscd_exact,validation,48000,2000,1.0,1.0,96000000,1.0,36.982,0,2.980232238769531e-07
+sscd_lsh,validation,48000,2000,0.808,0.808,39212861,0.4084673020833333,763.56,73.686,5.364418029785156e-07
+sscd_exact,test,48000,2000,1.0,1.0,96000000,1.0,71.676,0,2.980232238769531e-07
+sscd_lsh,test,48000,2000,0.842,0.842,39299614,0.40937097916666665,262.277,50.893,4.172325134277344e-07

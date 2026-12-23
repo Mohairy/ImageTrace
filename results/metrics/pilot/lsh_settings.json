@@ -1,0 +1,10 @@
+{
+  "bucket_length": 0.01,
+  "num_hash_tables": 8,
+  "recall_at_5": 0.9,
+  "index_seconds": 12.831992600004014,
+  "search_seconds": 8.482887600002869,
+  "reference_size": 480,
+  "query_count": 50,
+  "candidate_count": 9662
+}

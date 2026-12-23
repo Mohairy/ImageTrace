@@ -1,0 +1,17 @@
+{
+  "split": "validation",
+  "thresholds": {
+    "phash": {
+      "threshold": 0.8125,
+      "validation_f1": 0.6859592711682744
+    },
+    "sscd_exact": {
+      "threshold": 0.44919049739837646,
+      "validation_f1": 0.9950199203187251
+    },
+    "sscd_lsh": {
+      "threshold": 0.4491904079914093,
+      "validation_f1": 0.8920704845814978
+    }
+  }
+}

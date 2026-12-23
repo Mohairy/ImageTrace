@@ -32,8 +32,9 @@ archive at `data/raw/references_0.zip`.
 Obtain the official
 [SSCD TorchScript checkpoint](https://github.com/facebookresearch/sscd-copy-detection)
 at `models/sscd_disc_mixup.torchscript.pt`. Reserve at least 25 GB of disk
-space for data and outputs. Raw data, weights and generated outputs are ignored
-by Git.
+space for data and outputs. Raw data, weights, generated features and detailed
+predictions are ignored by Git. Measured CSV tables and paper figures are
+published in `results/metrics/` and `results/figures/`.
 
 `configs/default.yaml` preserves the full experiment settings.
 `configs/pilot.yaml` recursively overrides defaults for 500 original sources.

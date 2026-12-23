@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "sample_queries": 200,
+  "search": {
+    "top_k": 5,
+    "exact_batch_size": 64,
+    "lsh_seed": 42,
+    "spark_feature_path": "hdfs://localhost:9000/imagetrace/processed/sscd_features.parquet",
+    "lsh_bucket_length": 0.01,
+    "lsh_num_hash_tables": 8
+  },
+  "spark": {
+    "app_name": "ImageTrace",
+    "master": "local[4,4]",
+    "shuffle_partitions": 16,
+    "driver_memory": "2g",
+    "validation_chunk_size": 5000
+  },
+  "truth_sha256": "552b9a7e91111f5380094bdae59fc7e732988bdfe920287f89f821508c702b9d",
+  "subsets_sha256": "fa3fdd9ff48d79549390009b142d66137f540b28c9c837eb3098bb7b28618011"
+}

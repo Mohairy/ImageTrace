@@ -50,7 +50,9 @@ test sources. Frozen detection thresholds reduced recall on the harder edits.
 - See [README](README.md) for commands and [HDFS setup](docs/hdfs.md) for storage.
 - See [retrieval](docs/member4.md) and [evaluation](docs/member5.md) for measured results.
 - IEEE manuscript sources are in [paper](paper/README.md).
-- Generated metrics, predictions and figures are available locally under `results/`.
+- Measured CSV tables, frozen settings and six result figures are published
+  under `results/metrics/` and `results/figures/` for paper preparation.
+  Detailed predictions remain local.
 - ImageTrace Studio (`python demo/server.py`) provides a local interactive demo
   with tested image uploads for pHash and exact SSCD, plus recorded Spark LSH
   test examples. See http://127.0.0.1:8501 while the server is running.
@@ -67,5 +69,5 @@ A single clean installation of all pinned dependencies remains unverified.
 Spark was tested with Python 3.11 and Java 17, while the GPU extraction used
 Python 3.13 and a CUDA-enabled PyTorch installation.
 
-Raw images, generated data, model weights and experiment outputs are excluded
-from Git. The README explains how to reproduce the results.
+Raw images, generated datasets, model weights, detailed predictions and runtime
+logs are excluded from Git. The README explains how to reproduce the results.

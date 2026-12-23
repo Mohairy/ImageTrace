@@ -1,0 +1,11 @@
+split,transformation,positive_queries,recall_at_1,recall_at_5
+validation,all,40,0.55,0.675
+validation,crop,10,0.2,0.6
+validation,resize,10,1.0,1.0
+validation,rotate,10,0.0,0.1
+validation,jpeg,10,1.0,1.0
+test,all,40,0.5,0.6
+test,crop,10,0.0,0.4
+test,resize,10,1.0,1.0
+test,rotate,10,0.0,0.0
+test,jpeg,10,1.0,1.0

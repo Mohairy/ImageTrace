@@ -51,6 +51,34 @@ substantial variation in pHash retrieval quality. SSCD exact retrieval
 maintained high accuracy across the selected transformations. LSH missed
 more rotated and cropped copies despite achieving perfect resize recall.
 
+\subsection{Additional robustness experiment}
+An additional 200-query stress test combines severe cropping (approximately
+25\% retained area), rotations of 60 degrees, Gaussian blur, resizing and
+JPEG compression at quality 12. The 100 matching queries use previously
+unused reference sources. The 100 negative queries reuse held-out test
+sources with new transformations. No validation source is used. The index,
+LSH parameters and validation-calibrated thresholds remain fixed.
+
+\begin{table}[t]
+\centering
+\caption{Robustness experiment on 200 additional queries}
+\begin{tabular}{lrrr}
+\hline
+Method & R@1 & R@5 & $F_1$ \\
+\hline
+pHash & .25 & .25 & .512 \\
+SSCD exact & .89 & .94 & .561 \\
+Spark LSH & .47 & .49 & .319 \\
+\hline
+\end{tabular}
+\end{table}
+
+Exact SSCD retrieved 94 of 100 true sources within the top five, yet
+accepted only 39 correct matches at the frozen threshold. Both SSCD
+methods made zero false-positive decisions on the 100 stress-test negatives.
+This small additional experiment shows the difficulty of transferring
+thresholds to more severe edits and the loss of LSH retrieval recall.
+
 \section{Scalability Experiments}
 The same fixed stratified sample of 200 test queries was searched against
 nested reference subsets of 1,000 to 48,000 images. Each method and subset

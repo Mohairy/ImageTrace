@@ -36,6 +36,12 @@ comparisons by 59.1%, from 96 million to 39,299,614. Exact SSCD was faster
 on the tested laptop. All 45 scalability trials completed across five index
 sizes, three methods and three repetitions. Six figures were generated.
 
+An additional [robustness experiment](docs/challenge.md) tested 200 more
+heavily edited queries without changing parameters or thresholds. Recall@5
+was 25% for pHash, 94% for exact SSCD, and 49% for Spark LSH. The new positives
+use previously unused reference source IDs. The new negatives reuse held-out
+test sources. Frozen detection thresholds reduced recall on the harder edits.
+
 ## Verification and deliverables
 
 - All 29 distinct unit and integration tests passed across the available

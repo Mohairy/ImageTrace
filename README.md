@@ -181,6 +181,12 @@ one machine.
 
 ## Measured full-dataset results
 
+To open the local ImageTrace Studio demo, run `python demo/server.py` and
+visit http://127.0.0.1:8501. Upload an image for live pHash or exact SSCD
+retrieval, or choose a test example to inspect the recorded results of all
+three methods, including Spark LSH. The demo uses the existing local data,
+features, model and evaluation outputs.
+
 The archive contained 50,000 valid original images, with zero corrupt files
 and zero exact SHA-256 duplicates. Spark validated all 54,000 original and
 query files. Both feature extraction methods produced 52,000 descriptors.

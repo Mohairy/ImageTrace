@@ -45,11 +45,18 @@ sizes, three methods and three repetitions. Six figures were generated.
 - See [retrieval](docs/member4.md) and [evaluation](docs/member5.md) for measured results.
 - IEEE manuscript sources are in [paper](paper/README.md).
 - Generated metrics, predictions and figures are available locally under `results/`.
+- ImageTrace Studio (`python demo/server.py`) provides a local interactive demo
+  with tested image uploads for pHash and exact SSCD, plus recorded Spark LSH
+  test examples. See http://127.0.0.1:8501 while the server is running.
 
 ## Submission items
 
 The technical implementation and experiments are complete. The manuscript
 requires the actual team names and affiliations, and compilation in Overleaf.
+External deployment remains a separate submission task. Teammates need the
+locally generated features, reference images, model weights and results to
+run the demonstration with the full dataset, or must reproduce them using
+the README commands. The existing results are documented in the member notes.
 A single clean installation of all pinned dependencies remains unverified.
 Spark was tested with Python 3.11 and Java 17, while the GPU extraction used
 Python 3.13 and a CUDA-enabled PyTorch installation.

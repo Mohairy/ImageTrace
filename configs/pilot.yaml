@@ -6,10 +6,12 @@ queries:
   positive_sources_per_split: 10
   negative_sources_per_split: 10
 spark:
+  master: "local[4]"
   shuffle_partitions: 4
 sscd:
   batch_size: 4
 search:
   exact_batch_size: 16
+  spark_feature_path: "hdfs://localhost:9000/imagetrace/processed/pilot/sscd_features.parquet"
 experiments:
   reference_sizes: [40, 100, 250, 480]

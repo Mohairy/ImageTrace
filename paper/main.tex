@@ -1,0 +1,100 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{url}
+\graphicspath{{../results/figures/}{figures/}}
+
+\title{ImageTrace AI: Scalable Near-Duplicate Image Detection Using Apache Spark and Deep Visual Embeddings}
+\author{\IEEEauthorblockN{ImageTrace AI Team}
+\IEEEauthorblockA{CSCI461 --- Introduction to Big Data}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+ImageTrace compares three approaches to identifying edited image copies:
+64-bit perceptual hashing, exact cosine retrieval using pretrained SSCD
+descriptors, and approximate retrieval using Apache Spark locality-sensitive
+hashing. A collection of 50,000 DISC21 originals was audited, validated, and
+used to construct a benchmark with 48,000 indexed references and 4,000
+generated queries. Hadoop HDFS stores processed features for Spark retrieval.
+On the 2,000-query test split, Recall@5 was 0.541 for perceptual hashing,
+1.000 for exact SSCD, and 0.842 for Spark LSH. The approximate method reduced
+candidate comparisons by 59.1\%, with higher local execution time than exact
+NumPy search. The experiments demonstrate the accuracy and computational
+trade-offs of image copy detection in a single-machine environment.
+\end{abstract}
+
+\begin{IEEEkeywords}
+image copy detection, perceptual hashing, SSCD, Apache Spark, Hadoop HDFS,
+locality-sensitive hashing
+\end{IEEEkeywords}
+
+\section{Introduction}
+Digital images may circulate after geometric changes and recompression.
+Identifying edited copies requires a representation that retains enough
+information to connect a query to its original source. An operational system
+must also reject unrelated queries. The objective of ImageTrace is to compare
+traditional and pretrained visual features, evaluate approximate search
+against exact retrieval, and establish a reproducible processing pipeline
+for a real collection of images.
+
+DISC21 evaluates image similarity and copy detection at large scale
+\cite{disc21}. SSCD is a self-supervised descriptor specifically developed
+for image copy detection\cite{sscd}. ImageTrace uses the published frozen
+SSCD model and a perceptual hash baseline. Spark provides parallel validation
+and approximate search, and Hadoop HDFS provides feature storage. The project
+measures retrieval accuracy, binary match detection, correct source identity,
+runtime, candidate volume, and scalability.
+
+\input{member1}
+\input{member2}
+\input{member3}
+\input{member4}
+\input{member5}
+
+\section{Discussion and Community Contribution}
+The experiments demonstrate that the choice of representation affects
+robustness to transformations and the choice of retrieval algorithm affects
+the quality and cost of accessing the reference index. Perceptual hashes are
+compact and fast to compare. The SSCD representations retained matching
+information under the selected edits, while the LSH candidate reduction
+introduced recall loss. A single-machine Spark environment also incurred
+substantial scheduling and candidate-processing overhead.
+
+The benchmark has several limitations. Queries are generated from one DISC21
+reference archive using four selected transformations. Results describe this
+controlled experiment, and additional datasets and naturally occurring edits
+would be required to estimate real-world generalization. Timing depends on
+the laptop hardware, file cache, and runtime load. The Hadoop deployment has
+one DataNode, and Spark ran locally, so multi-machine scaling was not tested.
+
+The repository provides reusable image validation, feature extraction,
+retrieval, and evaluation modules with deterministic configuration and
+documented commands. The dataset and model weights are obtained separately
+from their publishers. A real deployment should respect dataset access,
+copyright, privacy and consent, and present retrieval output as evidence
+requiring appropriate verification. The project records identifiers and
+metrics locally and excludes source images and generated data from Git.
+
+\section{Conclusion}
+ImageTrace processes the real DISC21 archive through a complete dataset,
+feature, retrieval, and evaluation pipeline. Exact SSCD achieved the highest
+retrieval and detection accuracy in the tested configuration. Spark LSH
+reduced the number of candidate comparisons at the expense of recall and
+local execution time. The results support selecting the representation and
+search method based on measured quality and cost for the intended environment.
+
+\begin{thebibliography}{9}
+\bibitem{disc21} The 2021 Image Similarity Dataset and Challenge,
+arXiv:2106.09672, 2021. [Online]. Available:
+\url{https://arxiv.org/abs/2106.09672}
+\bibitem{sscd} A Self-Supervised Descriptor for Image Copy Detection,
+Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022.
+[Online]. Available: \url{https://arxiv.org/abs/2202.10261}
+\bibitem{spark} Apache Spark, ML features documentation, version 3.5.4.
+[Online]. Available: \url{https://spark.apache.org/docs/3.5.4/ml-features.html}
+\bibitem{hadoop} Apache Hadoop, single-node cluster documentation,
+version 3.4.3. [Online]. Available:
+\url{https://hadoop.apache.org/docs/r3.4.3/hadoop-project-dist/hadoop-common/SingleCluster.html}
+\end{thebibliography}
+\end{document}

@@ -12,8 +12,14 @@ queries:
   negative_sources_per_split: 1000
   transformations: [crop, resize, rotate, jpeg]
 spark:
-  master: "local[*]"
+  app_name: ImageTrace
+  master: "local[4,4]"
   shuffle_partitions: 16
+  driver_memory: "2g"
+  validation_chunk_size: 5000
+hadoop:
+  uri: "hdfs://localhost:9000"
+  base_dir: /imagetrace
 phash:
   hash_size: 8
 sscd:
@@ -26,6 +32,7 @@ search:
   top_k: 5
   exact_batch_size: 64
   lsh_seed: 42
+  spark_feature_path: "hdfs://localhost:9000/imagetrace/processed/sscd_features.parquet"
 experiments:
   reference_sizes: [1000, 5000, 10000, 25000, 48000]
   repetitions: 3

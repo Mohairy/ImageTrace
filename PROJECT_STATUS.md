@@ -1,0 +1,58 @@
+# ImageTrace AI — Final project status
+
+Updated December 23, 2026.
+
+## Implementation
+
+| Member | Responsibility | Status |
+| --- | --- | --- |
+| 1 | Dataset, query generation, pHash | Complete |
+| 2 | Spark validation and preprocessing | Complete |
+| 3 | SSCD feature extraction | Complete |
+| 4 | Exact and Spark LSH search | Complete |
+| 5 | Threshold calibration, evaluation, benchmarks and plots | Complete |
+
+The real 500-image pilot and full DISC21 experiment have completed.
+The full archive contained 50,000 valid originals, zero corrupt images and
+zero exact SHA-256 duplicate files. There are 48,000 references, 2,000 held-out
+originals and 4,000 generated queries. Spark validated all 54,000 files.
+Both feature methods produced 52,000 descriptors without extraction failures.
+
+Apache Spark 3.5.4 and Hadoop HDFS 3.4.3 run locally. Spark LSH reads feature
+Parquet from HDFS. The full and pilot processed files occupy seven healthy
+HDFS blocks, with zero missing or corrupt blocks. The full Spark configuration
+uses four local worker threads.
+
+## Measured test results
+
+| Method | Recall@1 | Recall@5 | Detection F1 |
+| --- | ---: | ---: | ---: |
+| pHash | 52.2% | 54.1% | 68.4% |
+| SSCD exact | 100% | 100% | 99.7% |
+| SSCD Spark LSH | 84.2% | 84.2% | 91.2% |
+
+The test split contains 2,000 queries. Spark LSH reduced distinct candidate
+comparisons by 59.1%, from 96 million to 39,299,614. Exact SSCD was faster
+on the tested laptop. All 45 scalability trials completed across five index
+sizes, three methods and three repetitions. Six figures were generated.
+
+## Verification and deliverables
+
+- All 29 distinct unit and integration tests passed across the available
+  Python environments, including the rerun of the pHash tests.
+- Full and pilot prediction outputs and the 45 unique benchmark trials were verified.
+- See [README](README.md) for commands and [HDFS setup](docs/hdfs.md) for storage.
+- See [retrieval](docs/member4.md) and [evaluation](docs/member5.md) for measured results.
+- IEEE manuscript sources are in [paper](paper/README.md).
+- Generated metrics, predictions and figures are available locally under `results/`.
+
+## Submission items
+
+The technical implementation and experiments are complete. The manuscript
+requires the actual team names and affiliations, and compilation in Overleaf.
+A single clean installation of all pinned dependencies remains unverified.
+Spark was tested with Python 3.11 and Java 17, while the GPU extraction used
+Python 3.13 and a CUDA-enabled PyTorch installation.
+
+Raw images, generated data, model weights and experiment outputs are excluded
+from Git. The README explains how to reproduce the results.

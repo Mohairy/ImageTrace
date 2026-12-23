@@ -1,0 +1,44 @@
+\section{Data Lifecycle and Spark Preprocessing}
+The dataset manifest preserves a unique identifier, repository-relative path,
+role, and split for every original image and generated query. Apache Spark
+3.5.4 ingests the image contents through its binary file data source~\cite{spark}. Python
+workers decode images using Pillow at the partition level and record their
+dimensions, format, file size, validity, and error reason. Decoded metadata is
+joined to the manifest using the canonical file path. Compact records are
+stored in Parquet, preserving identifiers for subsequent feature extraction.
+Missing or invalid inputs remain represented in the metadata.
+
+We validated 54,000 images on a single laptop using Python 3.11.9 and Java
+17. The collection comprised 48,000 references, 2,000 held-out sources, and
+4,000 queries. All images decoded successfully. The input volume was
+10.93 GB. With four local Spark worker threads, processing 11 chunks took
+764.15 seconds (70.67 images per second), including file discovery,
+validation, and metadata materialization.
+
+\begin{table}[t]
+\centering
+\caption{Measured local preprocessing time in seconds}
+\label{tab:preprocessing}
+\begin{tabular}{lrr}
+\hline
+Mode & 500 images & 1,000 images \\
+\hline
+Sequential & 7.02 & 24.99 \\
+Spark local[1] & 30.63 & 35.55 \\
+Spark local[2] & 16.38 & 22.88 \\
+Spark local[4] & 16.12 & 38.59 \\
+Spark local[*] & 55.61 & 58.99 \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:preprocessing} compares sequential validation and Spark local
+execution on identical subsets. All results agreed with sequential validation.
+The reported times include image reading, decoding, and materialization,
+with Spark session startup excluded. The operating system file cache was left
+in its normal state. Each table entry represents one successful measured trial.
+The two-core setting achieved a speedup of 1.09 at 1,000 images. Small-input
+Spark execution incurred scheduling and worker overhead, especially when using
+all 20 logical cores. The final two measurements were resumed after a worker
+connection interruption. These results characterize local parallel processing
+on one machine and are subject to timing variability.

@@ -1,0 +1,100 @@
+\section{Experimental Protocol and Detection Results}
+Each method uses a separate threshold selected by maximizing binary F1 on
+the 2,000 validation queries. Ties favor the higher score threshold. The
+thresholds are frozen before evaluating the independent 2,000-query test
+split. The top-ranked candidate is accepted when its score meets the
+threshold. Missing candidates are rejected. Recall@1 and Recall@5 measure
+the fraction of positive queries retrieving their true indexed source.
+Binary precision, recall, and F1 measure detection. Correct identity rate
+also requires the accepted reference identifier to equal the ground truth.
+Metrics use zero for undefined ratios.
+
+\begin{table}[t]
+\centering
+\caption{Test results on 48,000 references and 2,000 queries}
+\label{tab:accuracy}
+\begin{tabular}{lrrrrr}
+\hline
+Method & R@1 & R@5 & Prec. & Rec. & $F_1$ \\
+\hline
+pHash & .522 & .541 & .740 & .635 & .684 \\
+SSCD exact & 1.000 & 1.000 & .993 & 1.000 & .997 \\
+Spark LSH & .842 & .842 & .994 & .842 & .912 \\
+\hline
+\end{tabular}
+\end{table}
+
+The frozen thresholds were 0.8125 for pHash, 0.4491904974 for exact SSCD,
+and 0.4491904080 for Spark LSH. Table~\ref{tab:accuracy} shows that exact
+SSCD attained the highest test-set retrieval and detection metrics.
+The respective false-positive counts were 223, 7 and 5 out of 1,000
+negative queries. Correct identity rates were 0.518, 1.000 and 0.842.
+
+\begin{table}[t]
+\centering
+\caption{Recall@5 by transformation}
+\label{tab:edits}
+\begin{tabular}{lrrr}
+\hline
+Edit & pHash & Exact SSCD & Spark LSH \\
+\hline
+Crop & .160 & 1.000 & .756 \\
+Resize & 1.000 & 1.000 & 1.000 \\
+Rotate & .004 & 1.000 & .644 \\
+JPEG & 1.000 & 1.000 & .968 \\
+\hline
+\end{tabular}
+\end{table}
+
+The transformation-specific results in Table~\ref{tab:edits} reveal
+substantial variation in pHash retrieval quality. SSCD exact retrieval
+maintained high accuracy across the selected transformations. LSH missed
+more rotated and cropped copies despite achieving perfect resize recall.
+
+\section{Scalability Experiments}
+The same fixed stratified sample of 200 test queries was searched against
+nested reference subsets of 1,000 to 48,000 images. Each method and subset
+was measured three times, for 45 completed trials. Search-only measurements
+exclude feature inference, and LSH index construction is timed separately.
+
+\begin{table}[t]
+\centering
+\caption{Median search time in seconds over three trials}
+\label{tab:scaling}
+\begin{tabular}{rrrr}
+\hline
+References & pHash & Exact SSCD & Spark LSH \\
+\hline
+1,000 & 0.041 & 0.171 & 84.534 \\
+5,000 & 0.151 & 0.365 & 21.963 \\
+10,000 & 0.321 & 0.985 & 7.613 \\
+25,000 & 0.820 & 7.370 & 13.402 \\
+48,000 & 1.827 & 2.058 & 13.775 \\
+\hline
+\end{tabular}
+\end{table}
+
+At 48,000 references, the sample Recall@5 values were 0.53 for pHash,
+1.00 for exact SSCD, and 0.89 for Spark LSH. LSH examined approximately
+3.95 million of the 9.6 million possible pairs, and median index time was
+3.67 seconds. The search-time ranges across the three full-index trials
+were 1.74--13.04 seconds for pHash, 1.85--9.95 for exact SSCD, and
+13.62--30.74 for LSH. The median exact SSCD search throughput was 97.2
+queries per second, compared with 14.5 for LSH. The timings in
+Table~\ref{tab:scaling} vary with workload contention and JVM warmup.
+The earlier small-index LSH runs incurred greater overhead, limiting
+inferences about monotonic scaling.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{recall_by_transformation.png}
+\caption{Test retrieval recall by transformation.}
+\label{fig:edits}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{search_scalability.png}
+\caption{Median search time across the tested reference sizes.}
+\label{fig:scaling}
+\end{figure}

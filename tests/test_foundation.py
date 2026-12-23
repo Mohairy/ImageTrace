@@ -7,7 +7,7 @@ import pyarrow.parquet as pq
 import pytest
 from PIL import Image, UnidentifiedImageError
 
-from imagetrace.cli import main
+from imagetrace.cli import build_parser, main
 from imagetrace.config import load_config
 from imagetrace.schemas import (
     EMBEDDING_DIM, GROUND_TRUTH_SCHEMA, IMAGES_SCHEMA, QUERY_PARAMS_FIELDS,
@@ -92,7 +92,6 @@ def test_fixture_contracts():
 def test_cli_contract(capsys):
     assert main(["check-config", "--config", "configs/pilot.yaml"]) == 0
     assert "480 reference sources" in capsys.readouterr().out
-    with pytest.raises(SystemExit) as error:
-        main(["search", "--method", "sscd_exact", "--split", "test"])
-    assert error.value.code != 0
-    assert "not implemented yet" in capsys.readouterr().err
+    args = build_parser().parse_args(["search", "--method", "sscd_exact", "--split", "test"])
+    assert args.method == "sscd_exact"
+    assert args.split == "test"

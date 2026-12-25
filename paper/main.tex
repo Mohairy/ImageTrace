@@ -22,6 +22,11 @@
 \AtBeginEnvironment{tabular}{\linespread{1.1}\selectfont}
 \AtBeginEnvironment{tikzpicture}{\linespread{1}\selectfont}
 
+% IEEEtran sets \footnotesize to 9 pt in 12-pt papers; the course minimum is 10 pt.
+\makeatletter
+\def\footnotesize{\@setfontsize{\footnotesize}{10}{12pt}}
+\makeatother
+
 \lstset{language=Python, basicstyle=\linespread{1}\ttfamily\footnotesize, columns=fullflexible,
   keepspaces=true, breaklines=true, frame=single, showstringspaces=false,
   captionpos=b, xleftmargin=3pt, xrightmargin=3pt, aboveskip=6pt, belowskip=6pt}

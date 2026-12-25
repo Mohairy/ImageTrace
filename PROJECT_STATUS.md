@@ -68,7 +68,7 @@ test sources. Frozen detection thresholds reduced recall on the harder edits.
 The technical implementation and experiments are complete. The manuscript
 names all authors with their university email addresses and is compiled with
 the official IEEEtran class. The paper follows the course layout, and the Gantt
-chart shows dates from 20 to 26 December 2026. The code is released under the MIT License.
+chart shows dates from 20 to 25 December 2026. The code is released under the MIT License.
 External deployment remains a separate submission task. Teammates need the
 locally generated features, reference images, model weights and results to
 run the demonstration with the full dataset, or must reproduce them using

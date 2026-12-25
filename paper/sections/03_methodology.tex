@@ -33,11 +33,11 @@ Module & Work included & Responsible \\
 % start of 20 December 2026. The dates come from the repository history.
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=0.108\columnwidth,y=0.62cm,font=\footnotesize]
+\begin{tikzpicture}[x=0.126\columnwidth,y=0.62cm,font=\footnotesize]
 \newcommand{\gbar}[4]{\node[anchor=east] at (-0.08,-#1) {#4};
   \fill[blue!55!black] (#2,-#1-0.26) rectangle (#3,-#1+0.26);}
-\foreach \d in {0,...,6} \node at (\d+0.5,0.05) {\the\numexpr\d+20\relax{} Dec};
-\foreach \d in {0,...,7} \draw[gray!45] (\d,0.4) -- (\d,-8.5);
+\foreach \d in {0,...,5} \node at (\d+0.5,0.05) {\the\numexpr\d+20\relax{} Dec};
+\foreach \d in {0,...,6} \draw[gray!45] (\d,0.4) -- (\d,-8.5);
 \gbar{1}{0}{1}{Shared foundation}
 \gbar{2}{0}{4}{Data and Spark}
 \gbar{3}{0}{4}{Features}
@@ -45,9 +45,9 @@ Module & Work included & Responsible \\
 \gbar{5}{0}{4}{Evaluation}
 \gbar{6}{3}{4}{Demo, robustness}
 \gbar{7}{3}{6}{Paper and checks}
-\gbar{8}{6}{7}{Submission}
+\gbar{8}{5}{6}{Submission}
 \end{tikzpicture}
-\caption{Project schedule, 20--26 December 2026. A bar ends on the day the work
+\caption{Project schedule, 20--25 December 2026. A bar ends on the day the work
 was published in the repository. The four module bars start with the shared
 foundation, because their exact start days were not recorded.}
 \label{fig:gantt}
@@ -88,8 +88,7 @@ Date & Milestone \\
 20 Dec & Shared configuration, data schemas and synthetic test images \\
 23 Dec & Complete pipeline, experiments, demo, robustness test and
 published results \\
-25 Dec & Paper completed \\
-26 Dec & Final submission \\
+25 Dec & Paper completed and final submission \\
 \bottomrule
 \end{tabular}
 \end{table}

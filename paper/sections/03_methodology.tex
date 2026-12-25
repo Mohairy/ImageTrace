@@ -2,7 +2,7 @@
 \subsection{Project Planning}
 The work was divided into five modules with fixed data contracts, so that each
 stage could be developed and tested independently. Table~\ref{tab:roles}
-lists the modules, Fig.~\ref{fig:gantt} shows the plan, and
+lists the modules, Fig.~\ref{fig:gantt} shows the schedule, and
 Table~\ref{tab:resources} lists the resources. A pilot with 500 original images
 was run through every stage before the full collection.
 Table~\ref{tab:milestones} gives the milestones. The first two dates come from
@@ -28,27 +28,27 @@ Module & Work included \\
 \end{tabular}
 \end{table}
 
-% GANTT CHART: each bar is \bar{row}{start}{end}{label}. One phase is one unit wide.
-% The bars follow the three course phases and are schematic.
+% GANTT CHART: \gbar{row}{start}{end}{label}. One unit is one day and 0 is the
+% start of 20 December 2026. The dates come from the repository history.
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=1.55cm,y=0.42cm,font=\scriptsize]
-\newcommand{\gbar}[4]{\node[anchor=east] at (-0.05,-#1) {#4};
-  \fill[blue!55!black] (#2,-#1-0.28) rectangle (#3,-#1+0.28);}
-\foreach \p in {0,1,2} \node at (\p+0.5,0.1) {Phase \the\numexpr\p+1\relax};
-\foreach \p in {0,1,2,3} \draw[gray!50] (\p,0.5) -- (\p,-9.6);
-\gbar{1}{0}{0.6}{Idea and objectives}
-\gbar{2}{0.3}{1}{Dataset selection}
-\gbar{3}{1}{1.5}{Plan and design}
-\gbar{4}{1.3}{2}{Data contracts}
-\gbar{5}{2}{2.35}{Spark validation}
-\gbar{6}{2.2}{2.55}{Feature extraction}
-\gbar{7}{2.4}{2.75}{Search and tuning}
-\gbar{8}{2.6}{2.9}{Evaluation}
-\gbar{9}{1.5}{3}{Paper writing}
+\begin{tikzpicture}[x=0.108\columnwidth,y=0.62cm,font=\footnotesize]
+\newcommand{\gbar}[4]{\node[anchor=east] at (-0.08,-#1) {#4};
+  \fill[blue!55!black] (#2,-#1-0.26) rectangle (#3,-#1+0.26);}
+\foreach \d in {0,...,6} \node at (\d+0.5,0.05) {\the\numexpr\d+20\relax{} Dec};
+\foreach \d in {0,...,7} \draw[gray!45] (\d,0.4) -- (\d,-8.5);
+\gbar{1}{0}{1}{Shared foundation}
+\gbar{2}{0}{4}{Data and Spark}
+\gbar{3}{0}{4}{Features}
+\gbar{4}{0}{4}{Search and tuning}
+\gbar{5}{0}{4}{Evaluation}
+\gbar{6}{3}{4}{Demo, robustness}
+\gbar{7}{3}{6}{Paper and checks}
+\gbar{8}{6}{7}{Submission}
 \end{tikzpicture}
-\caption{Order of work by course phase. The bars are schematic and do not show
-exact dates.}
+\caption{Project schedule, 20--26 December 2026. A bar ends on the day the work
+was published in the repository. The four module bars start with the shared
+foundation, because their exact start days were not recorded.}
 \label{fig:gantt}
 \end{figure}
 
@@ -64,6 +64,9 @@ Resource & Details \\
 People & Five student members \\
 Hardware & One laptop, 20 logical cores, NVIDIA RTX 3050 6~GB GPU, at least
 25~GB of free disk space \\
+Second computer & AMD Ryzen 7 5800H, 16 logical cores, 32~GB RAM, NVIDIA RTX
+3050~Ti 4~GB GPU, PyTorch 2.5.1 with CUDA 12.4; used for the hashing time, the
+16-table check and the repeated test \\
 Software & Spark 3.5.4, Hadoop 3.4.3, Java 17, Python 3.11 and 3.13,
 PyTorch 2.11 with CUDA 12.8 \\
 Cloud & None; all experiments ran locally \\
@@ -138,20 +141,20 @@ reference.
 \begin{figure*}[t]
 \centering
 \hyphenpenalty=10000 \exhyphenpenalty=10000
-\begin{tikzpicture}[font=\scriptsize,
-  box/.style={draw,rounded corners=2pt,align=center,minimum height=1.05cm,text width=2.05cm},
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,align=center,inner xsep=2pt,minimum height=1.05cm,text width=1.95cm},
   spark/.style={box,fill=orange!22}, store/.style={box,fill=blue!12},
   comp/.style={box,fill=green!14}, >={Stealth[length=2mm]}]
 \node[store] (raw) {DISC21 archive\\50,000 images};
-\node[comp,right=0.42cm of raw] (man) {Audit, query\\generation (Python)};
-\node[spark,right=0.42cm of man] (val) {Image validation\\(Spark)};
-\node[comp,right=0.42cm of val,yshift=0.75cm] (ph) {pHash\\64-bit hash};
-\node[comp,right=0.42cm of val,yshift=-0.75cm] (ss) {SSCD model\\512-d vector (GPU)};
-\node[store,right=0.42cm of ss] (hd) {Hadoop HDFS\\Parquet features};
+\node[comp,right=0.28cm of raw] (man) {Audit, query\\generation (Python)};
+\node[spark,right=0.28cm of man] (val) {Image validation\\(Spark)};
+\node[comp,right=0.28cm of val,yshift=0.75cm] (ph) {pHash\\64-bit hash};
+\node[comp,right=0.28cm of val,yshift=-0.75cm] (ss) {SSCD model\\512-d vector (GPU)};
+\node[store,right=0.28cm of ss] (hd) {Hadoop HDFS\\Parquet features};
 \node[comp,above=0.45cm of hd] (hs) {Hamming search\\(NumPy)};
-\node[spark,right=0.42cm of hd] (lsh) {LSH candidates\\(Spark), rerank\\(NumPy, driver)};
+\node[spark,right=0.28cm of hd] (lsh) {LSH candidates\\(Spark), rerank\\(NumPy, driver)};
 \node[comp,below=0.45cm of hd] (ex) {Exact search\\(NumPy)};
-\node[comp,right=0.42cm of lsh,text width=1.6cm] (ev) {Threshold,\\evaluation};
+\node[comp,right=0.28cm of lsh,text width=1.55cm] (ev) {Threshold,\\evaluation};
 \draw[->] (raw)--(man); \draw[->] (man)--(val);
 \draw[->] (val.east)--(ph.west); \draw[->] (val.east)--(ss.west);
 \draw[->] (ph)--(hs); \draw[->] (ss)--(hd); \draw[->] (hd)--(lsh);
@@ -181,7 +184,7 @@ traced back to its file.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\scriptsize,node distance=0.2cm,
+\begin{tikzpicture}[font=\footnotesize,node distance=0.2cm,
   st/.style={draw,rounded corners=2pt,fill=blue!8,align=left,text width=0.86\columnwidth,inner sep=3pt},
   >={Stealth[length=1.6mm]}]
 \node[st] (a) {\textbf{1. Acquire:} download archive; check names; compute SHA-256};

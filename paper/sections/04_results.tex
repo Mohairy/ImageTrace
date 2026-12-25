@@ -25,8 +25,11 @@ Spark local[*] & 55.61 & 58.99 \\
 \end{table}
 
 \subsection{Feature Extraction}
-Both extractors produced 52,000 descriptors without failures. Hashing took
-452.63 seconds. Table~\ref{tab:inference} shows that the GPU processed about
+Both extractors produced 52,000 descriptors without failures. Hashing was timed
+three times on the second computer in Table~\ref{tab:resources} with eight
+threads and took a median of 133.25 seconds, or about 390 images per second.
+All other times in this section come from the main laptop unless stated
+otherwise. Table~\ref{tab:inference} shows that the GPU processed about
 19.4 times as many images per second as the CPU at batch size 16.
 Table~\ref{tab:sscdsimilarity} shows that edited copies stay far more similar to
 their source than unrelated images do. Rotation causes the largest drop.
@@ -98,7 +101,7 @@ resizing and JPEG compression well. pHash failed on cropping (Recall@5 of
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{recall_by_transformation.png}
+\includegraphics[width=0.68\columnwidth]{recall_by_transformation.png}
 \caption{Test Recall@5 by edit.}
 \label{fig:edits}
 \end{figure}
@@ -152,6 +155,33 @@ JPEG & 0.969 & .963 & .968 \\
 The complete LSH test search took 262.28 seconds, plus 50.89 seconds to build
 the index. Exact search took 71.68 seconds.
 
+After the test was complete, the model was checked on a setting outside the
+tuning grid. Table~\ref{tab:tables} compares 8 and 16 hash tables on all 2,000
+validation queries, run on the second computer. The frozen test settings were
+not changed. The candidate fraction was again predicted within 0.1 percentage
+points. The recall predictions for 16 tables were within 0.2 points for
+cropping and resizing, 0.6 for JPEG and 1.9 for rotation. Search time rose from
+78.8 to 109.0 seconds, in one trial for each setting.
+
+\begin{table}[t]
+\centering
+\caption{Effect of 16 hash tables on validation ($w=0.010$)}
+\label{tab:tables}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{$L=8$} & \multicolumn{2}{c}{$L=16$} \\
+Quantity & Predicted & Measured & Predicted & Measured \\
+\midrule
+Recall@5, crop & .750 & .708 & .938 & .936 \\
+Recall@5, resize & 1.000 & .996 & 1.000 & 1.000 \\
+Recall@5, rotate & .594 & .572 & .835 & .816 \\
+Recall@5, JPEG & .953 & .956 & .998 & .992 \\
+Recall@5, all & .824 & .808 & .943 & .936 \\
+Candidate fraction & 40.9\% & 40.8\% & 65.1\% & 65.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Scalability}
 The same 200 test queries were searched against growing subsets of the index.
 Each method and size was measured three times, giving 45 trials.
@@ -188,7 +218,7 @@ References & pHash & SSCD exact & Spark LSH \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{search_scalability.png}
+\includegraphics[width=0.68\columnwidth]{search_scalability.png}
 \caption{Median search time for each index size (logarithmic scale).}
 \label{fig:scaling}
 \end{figure}
@@ -216,6 +246,16 @@ Spark LSH & .47 & .49 & .319 \\
 \end{tabular}
 \end{table}
 
+\subsection{Repeating the Test on a Second Computer}
+The data preparation, feature extraction and test searches were repeated on the
+second computer from a new installation of the pinned packages. pHash and exact
+SSCD gave the same accuracy values as in Table~\ref{tab:accuracy}. LSH found 843
+matching images instead of 842 and examined 39,300,881 pairs instead of
+39,299,614. The descriptors were computed with a different GPU and PyTorch
+version, so tiny numerical differences can move a vector across a bucket
+border. LSH was again slower than exact search, with 74.91 against 8.16 seconds.
+On this computer Spark read the features from the local disk and not from HDFS.
+
 \subsection{Outcome of the Objectives}
 \label{sec:outcomes}
 Table~\ref{tab:objectives} compares the results with the targets.
@@ -236,8 +276,8 @@ Efficiency & Below 96 million comparisons & Met: 39.3 million (59.1\% fewer),
 for 15.8 points of Recall@5 \\
 Scalability & 45 trials & Met: 45 trials; LSH slower than exact search at every
 size \\
-Reproducibility & Public code and results & Published; a clean installation of
-all pinned packages is still untested \\
+Reproducibility & Public code and results & Met: published, and
+repeated from a new installation on a second computer \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,7 +1,10 @@
 # IEEE manuscript
 
 `ImageTrace_paper.pdf` is the built paper. It uses the official IEEEtran class
-in conference mode.
+with the layout that the course guidelines require: letter paper, one column,
+double spacing, 1-inch margins, 12-point text and 10-point captions, tables and
+references. A comment at the top of `main.tex` explains how to switch back to
+the usual two-column conference layout.
 
 The source starts at `main.tex`, which includes the files in `sections/` and the
 charts in `figures/`. To build it locally with TeX Live or MiKTeX, run this from

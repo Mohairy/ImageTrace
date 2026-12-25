@@ -53,9 +53,18 @@ def predict():
     for edit in ("crop", "resize", "rotate", "jpeg"):
         add("recall_at_5", edit, 0.01, 8, cosines[edit], measured[edit])
 
-    # A larger setting that was not run, so it has no measured value.
-    add("candidate_fraction", "unrelated", 0.01, 16, 0.0, "")
-    add("recall_at_5", "rotate", 0.01, 16, cosines["rotate"], "")
+    # The 16-table check used the validation split, so it needs validation cosines.
+    cosines = {row["transformation"]: float(row["mean_cosine"])
+               for row in read_rows("sscd_similarity.csv")
+               if row["split"] == "validation" and row["pair_type"] == "matching"}
+    for row in read_rows("lsh_tables.csv"):
+        if row["num_hash_tables"] != "16":
+            continue
+        if row["transformation"] == "all":
+            add("candidate_fraction", "unrelated", 0.01, 16, 0.0, float(row["candidate_fraction"]))
+        else:
+            edit = row["transformation"]
+            add("recall_at_5", edit, 0.01, 16, cosines[edit], float(row["recall_at_5"]))
     return rows
 
 

@@ -67,6 +67,15 @@ at rank 1 and rank 5. Exact search recovered all 1,000 matches.
 Spark LSH examined 39,212,861 distinct query-reference pairs, compared
 with 96,000,000 pairs for exact search.
 
+After the test, 8 and 16 tables were compared on the complete validation split
+on a second computer (`python experiments/run_lsh_tables.py`). The selected
+settings were not changed.
+
+| Hash tables | Recall@5 | Rotation Recall@5 | Candidate fraction | Search (s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 80.8% | 57.2% | 40.8% | 78.8 |
+| 16 | 93.6% | 81.6% | 65.0% | 109.0 |
+
 ## Full retrieval results
 
 | Method | Split | Recall@1 and @5 | Distinct candidates | Search (s) | Index (s) |

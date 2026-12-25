@@ -44,8 +44,14 @@ test sources. Frozen detection thresholds reduced recall on the harder edits.
 
 ## Verification and deliverables
 
-- All 29 distinct unit and integration tests passed across the available
-  Python environments, including the rerun of the pHash tests.
+- All 29 unit and integration tests passed in one new Python 3.11.9 environment
+  with Java 17 and every pinned package, on a second Windows computer.
+- The full test was repeated on that computer. pHash and exact SSCD gave the same
+  accuracy. Spark LSH found 843 matches instead of 842. See
+  `results/metrics/accuracy_rerun.csv`.
+- With 16 hash tables, validation Recall@5 rose from 80.8% to 93.6% and the
+  candidate fraction from 40.8% to 65.0%, as the collision model predicted.
+- GitHub Actions runs the test suite on every push to `main` and pull request.
 - Full and pilot prediction outputs and the 45 unique benchmark trials were verified.
 - See [README](README.md) for commands and [HDFS setup](docs/hdfs.md) for storage.
 - See [retrieval](docs/member4.md) and [evaluation](docs/member5.md) for measured results.
@@ -61,15 +67,14 @@ test sources. Frozen detection thresholds reduced recall on the harder edits.
 
 The technical implementation and experiments are complete. The manuscript
 names all authors with their university email addresses and is compiled with
-the official IEEEtran class. The Gantt chart shows the order of work without
-exact dates. The code is released under the MIT License.
+the official IEEEtran class. The paper follows the course layout, and the Gantt
+chart shows dates from 20 to 26 December 2026. The code is released under the MIT License.
 External deployment remains a separate submission task. Teammates need the
 locally generated features, reference images, model weights and results to
 run the demonstration with the full dataset, or must reproduce them using
 the README commands. The existing results are documented in the member notes.
-A single clean installation of all pinned dependencies remains unverified.
-Spark was tested with Python 3.11 and Java 17, while the GPU extraction used
-Python 3.13 and a CUDA-enabled PyTorch installation.
+The original Spark runs used Python 3.11 and Java 17, while the original GPU
+extraction used Python 3.13 and a CUDA-enabled PyTorch installation.
 
 Raw images, generated datasets, model weights, detailed predictions and runtime
 logs are excluded from Git. The README explains how to reproduce the results.

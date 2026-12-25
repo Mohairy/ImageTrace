@@ -2,7 +2,8 @@
 \subsection{Project Planning}
 The work was divided into five modules with fixed data contracts, so that each
 stage could be developed and tested independently. Table~\ref{tab:roles}
-lists the modules, Fig.~\ref{fig:gantt} shows the schedule, and
+lists the modules and the member responsible for each one,
+Fig.~\ref{fig:gantt} shows the schedule, and
 Table~\ref{tab:resources} lists the resources. A pilot with 500 original images
 was run through every stage before the full collection.
 Table~\ref{tab:milestones} gives the milestones. The first two dates come from
@@ -12,18 +13,18 @@ began.
 
 \begin{table}[t]
 \centering
-\caption{Work modules}
+\caption{Work modules and responsible members}
 \label{tab:roles}
 \footnotesize
-\begin{tabular}{p{0.24\columnwidth}p{0.64\columnwidth}}
+\begin{tabular}{p{0.19\columnwidth}p{0.36\columnwidth}p{0.31\columnwidth}}
 \toprule
-Module & Work included \\
+Module & Work included & Responsible \\
 \midrule
-1: Data & Dataset audit, query generation, pHash \\
-2: Spark & Spark ingestion and validation \\
-3: Features & SSCD feature extraction \\
-4: Search & Exact search, Spark LSH, HDFS \\
-5: Evaluation & Thresholds, evaluation, benchmarks \\
+1: Data & Dataset audit, query generation, pHash & Mohanad Hesham Elbehairy \\
+2: Spark & Spark ingestion and validation & Omar Tamer Helal \\
+3: Features & SSCD feature extraction & Ahmed Shaban Mohamed \\
+4: Search & Exact search, Spark LSH, HDFS & Youssef Amir Salem \\
+5: Evaluation & Thresholds, evaluation, benchmarks & Jana Mohamed Farouk \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -61,7 +62,7 @@ foundation, because their exact start days were not recorded.}
 \toprule
 Resource & Details \\
 \midrule
-People & Five student members \\
+People & Five student members, one responsible for each module \\
 Hardware & One laptop, 20 logical cores, NVIDIA RTX 3050 6~GB GPU, at least
 25~GB of free disk space \\
 Second computer & AMD Ryzen 7 5800H, 16 logical cores, 32~GB RAM, NVIDIA RTX

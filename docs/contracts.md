@@ -34,12 +34,12 @@ as evenly as possible across the four edits (counts differ by at most one).
 
 ## Ownership
 
-| Member | Branch | Modules |
-| --- | --- | --- |
-| M1 | feature/dataset-phash | dataset, transformations, phash |
-| M2 | feature/spark-pipeline | preprocessing, storage |
-| M3 | feature/deep-embeddings | embeddings |
-| M4 | feature/similarity-search | exact_search, lsh_search |
-| M5 | feature/detection-evaluation | detection, evaluation, benchmarking, experiment scripts |
+| Member | Responsible | Branch | Modules |
+| --- | --- | --- | --- |
+| M1 | Mohanad Hesham Elbehairy | feature/dataset-phash | dataset, transformations, phash |
+| M2 | Omar Tamer Helal | feature/spark-pipeline | preprocessing, storage |
+| M3 | Ahmed Shaban Mohamed | feature/deep-embeddings | embeddings |
+| M4 | Youssef Amir Salem | feature/similarity-search | exact_search, lsh_search |
+| M5 | Jana Mohamed Farouk | feature/detection-evaluation | detection, evaluation, benchmarking, experiment scripts |
 
 Shared configuration, schemas and CLI changes require team coordination.

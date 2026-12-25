@@ -1,4 +1,10 @@
-\documentclass[conference]{IEEEtran}
+% Course format: 1-inch margins, double spacing and 10-12 pt text. These are the
+% IEEEtran draft options. For the usual two-column IEEE layout, delete the three
+% \CLASSINPUT lines and use \documentclass[conference]{IEEEtran}.
+\newcommand{\CLASSINPUTbaselinestretch}{2}
+\newcommand{\CLASSINPUTinnersidemargin}{1in}
+\newcommand{\CLASSINPUTtoptextmargin}{1in}
+\documentclass[12pt,conference,draftclsnofoot,onecolumn]{IEEEtran}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -6,11 +12,17 @@
 \usepackage{url}
 \usepackage{cite}
 \usepackage{listings}
+\usepackage{etoolbox}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \graphicspath{{figures/}}
 
-\lstset{language=Python, basicstyle=\ttfamily\scriptsize, columns=fullflexible,
+% Double spacing applies to text, captions and references. Rows inside tables,
+% code and diagrams stay compact so that each one fits on a page.
+\AtBeginEnvironment{tabular}{\linespread{1.1}\selectfont}
+\AtBeginEnvironment{tikzpicture}{\linespread{1}\selectfont}
+
+\lstset{language=Python, basicstyle=\linespread{1}\ttfamily\footnotesize, columns=fullflexible,
   keepspaces=true, breaklines=true, frame=single, showstringspaces=false,
   captionpos=b, xleftmargin=3pt, xrightmargin=3pt, aboveskip=6pt, belowskip=6pt}
 

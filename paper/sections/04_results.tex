@@ -1,0 +1,236 @@
+\section{Results}
+\subsection{Pre-Processing Performance}
+Spark validated all 54,000 images (10.93~GB) in 764.15 seconds, or 70.67 images
+per second, using four local worker threads.
+Table~\ref{tab:preprocessing} compares Spark with a sequential program on small
+subsets. Both produced identical metadata. Only the two-core setting at 1,000
+images was faster than the sequential program, with a speedup of 1.09. Each
+entry is a single trial.
+
+\begin{table}[t]
+\centering
+\caption{Local pre-processing time in seconds}
+\label{tab:preprocessing}
+\begin{tabular}{lrr}
+\toprule
+Mode & 500 images & 1,000 images \\
+\midrule
+Sequential & 7.02 & 24.99 \\
+Spark local[1] & 30.63 & 35.55 \\
+Spark local[2] & 16.38 & 22.88 \\
+Spark local[4] & 16.12 & 38.59 \\
+Spark local[*] & 55.61 & 58.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Extraction}
+Both extractors produced 52,000 descriptors without failures. Hashing took
+452.63 seconds. Table~\ref{tab:inference} shows that the GPU processed about
+19.4 times as many images per second as the CPU at batch size 16.
+Table~\ref{tab:sscdsimilarity} shows that edited copies stay far more similar to
+their source than unrelated images do. Rotation causes the largest drop.
+
+\begin{table}[t]
+\centering
+\caption{SSCD inference on 64 reference images}
+\label{tab:inference}
+\begin{tabular}{lrrr}
+\toprule
+Device & Batch & Time (s) & Images/s \\
+\midrule
+CPU & 4 & 32.45 & 1.97 \\
+CPU & 16 & 28.59 & 2.24 \\
+RTX 3050 & 4 & 2.30 & 27.88 \\
+RTX 3050 & 16 & 1.47 & 43.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Mean test cosine similarity by edit}
+\label{tab:sscdsimilarity}
+\begin{tabular}{lrr}
+\toprule
+Edit & Matching & Unrelated \\
+\midrule
+Crop & 0.844 & 0.000 \\
+Resize & 0.999 & 0.007 \\
+Rotate & 0.647 & $-0.002$ \\
+JPEG & 0.969 & $-0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Retrieval and Detection Accuracy}
+Table~\ref{tab:accuracy} gives the main results on the test split. Exact SSCD
+found the true source of every matching query. The thresholds chosen on
+validation data were 0.8125 for pHash and 0.4492 for both SSCD methods. The
+correct identity rates were 0.518, 1.000 and 0.842 respectively.
+Fig.~\ref{fig:confusion} shows the detection decisions.
+
+\begin{table}[t]
+\centering
+\caption{Test results: 48,000 references, 2,000 queries}
+\label{tab:accuracy}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & R@1 & R@5 & Prec. & Rec. & $F_1$ \\
+\midrule
+pHash & .522 & .541 & .740 & .635 & .684 \\
+SSCD exact & 1.000 & 1.000 & .993 & 1.000 & .997 \\
+Spark LSH & .842 & .842 & .994 & .842 & .912 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{confusion_matrices.png}
+\caption{Detection decisions on the 2,000 test queries.}
+\label{fig:confusion}
+\end{figure*}
+
+Fig.~\ref{fig:edits} separates the results by edit. All three methods handled
+resizing and JPEG compression well. pHash failed on cropping (Recall@5 of
+0.160) and rotation (0.004), while exact SSCD stayed at 1.000 for every edit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{recall_by_transformation.png}
+\caption{Test Recall@5 by edit.}
+\label{fig:edits}
+\end{figure}
+
+\subsection{Spark LSH Tuning and Cost}
+\label{sec:lshresults}
+Table~\ref{tab:lsh} shows the four tested configurations together with the
+candidate fraction predicted by \eqref{eq:candidate}. The prediction is within
+0.3 percentage points in every case. The setting with the highest validation
+Recall@5 ($w=0.010$, $L=8$) was used for the test. On the test split LSH
+examined 39.30 million pairs instead of 96 million, a reduction of 59.1\%.
+
+\begin{table}[t]
+\centering
+\caption{LSH tuning on 200 validation queries}
+\label{tab:lsh}
+\begin{tabular}{rrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Candidate fraction} \\
+$w$ & $L$ & R@5 & Measured & Predicted \\
+\midrule
+0.005 & 4 & .54 & 12.3\% & 12.2\% \\
+0.005 & 8 & .69 & 22.9\% & 22.8\% \\
+0.010 & 4 & .62 & 23.4\% & 23.1\% \\
+0.010 & 8 & .79 & 41.0\% & 40.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lshrecall} applies the same model to matching pairs, using the
+mean similarities from Table~\ref{tab:sscdsimilarity}. It predicts the recall
+for each edit closely, except for rotation, where it is about five points too
+low.
+
+\begin{table}[t]
+\centering
+\caption{Predicted and measured LSH Recall@5}
+\label{tab:lshrecall}
+\begin{tabular}{lrrr}
+\toprule
+Edit & Mean cosine & Predicted & Measured \\
+\midrule
+Crop & 0.844 & .751 & .756 \\
+Resize & 0.999 & 1.000 & 1.000 \\
+Rotate & 0.647 & .595 & .644 \\
+JPEG & 0.969 & .963 & .968 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complete LSH test search took 262.28 seconds, plus 50.89 seconds to build
+the index. Exact search took 71.68 seconds.
+
+\subsection{Scalability}
+The same 200 test queries were searched against growing subsets of the index.
+Each method and size was measured three times, giving 45 trials.
+Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling} report the median search
+time. At 48,000 references LSH examined 3.95 million of 9.6 million pairs with
+a sample Recall@5 of 0.89, but its median time was 13.78 seconds, compared with
+2.06 for exact SSCD. Times varied between trials: at the full size the ranges
+were 1.74--13.04 seconds for pHash, 1.85--9.95 for exact SSCD and 13.62--30.74
+for LSH.
+
+\begin{table}[t]
+\centering
+\caption{Median search time in seconds (three trials)}
+\label{tab:scaling}
+\begin{tabular}{rrrr}
+\toprule
+References & pHash & SSCD exact & Spark LSH \\
+\midrule
+1,000 & 0.041 & 0.171 & 84.534 \\
+5,000 & 0.151 & 0.365 & 21.963 \\
+10,000 & 0.321 & 0.985 & 7.613 \\
+25,000 & 0.820 & 7.370 & 13.402 \\
+48,000 & 1.827 & 2.058 & 13.775 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{search_scalability.png}
+\caption{Median search time for each index size (logarithmic scale).}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Robustness to Harder Edits}
+A further test used 200 new queries with much stronger edits: crops that keep
+about 25\% of the area, 60-degree rotation, blur, and combinations of these,
+all saved at JPEG quality 12. The index, LSH settings and thresholds were not
+changed. Table~\ref{tab:challenge} shows that exact SSCD still placed the true
+source in the first five results for 94 of 100 matching queries, but only 39
+passed the frozen threshold.
+
+\begin{table}[t]
+\centering
+\caption{Results on 200 harder queries}
+\label{tab:challenge}
+\begin{tabular}{lrrr}
+\toprule
+Method & R@1 & R@5 & $F_1$ \\
+\midrule
+pHash & .25 & .25 & .512 \\
+SSCD exact & .89 & .94 & .561 \\
+Spark LSH & .47 & .49 & .319 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Outcome of the Objectives}
+\label{sec:outcomes}
+Table~\ref{tab:objectives} compares the results with the targets.
+
+\begin{table}[t]
+\centering
+\caption{Objectives and outcomes}
+\label{tab:objectives}
+\footnotesize
+\begin{tabular}{p{0.19\columnwidth}p{0.27\columnwidth}p{0.38\columnwidth}}
+\toprule
+Objective & Target & Outcome \\
+\midrule
+Data quality & 54,000 records & Met: 54,000 records, all valid \\
+Accuracy & 3 methods, 2,000 test queries & Met: best was exact SSCD, Recall@5
+1.000 and $F_1$ 0.997 \\
+Efficiency & Below 96 million comparisons & Met: 39.3 million (59.1\% fewer),
+for 15.8 points of Recall@5 \\
+Scalability & 45 trials & Met: 45 trials; LSH slower than exact search at every
+size \\
+Reproducibility & Public code and results & Published; a clean installation of
+all pinned packages is still untested \\
+\bottomrule
+\end{tabular}
+\end{table}

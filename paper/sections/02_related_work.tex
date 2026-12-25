@@ -1,0 +1,35 @@
+\section{Related Work}
+\textbf{Perceptual hashing.} A perceptual hash maps similar-looking images to
+similar short codes. Zauner~\cite{zauner} built a benchmark for several such
+functions, including the discrete cosine transform hash. A later study with
+the same framework found that none of the tested functions was robust to
+horizontal flipping~\cite{rihamark}. Hashes are very cheap to store and
+compare, which makes them a natural baseline, but geometric edits remain a
+known weakness.
+
+\textbf{Learned copy detection.} DISC21 introduced a benchmark of one million
+references together with edited queries and many unrelated distractor
+queries~\cite{disc21}. The report on the resulting challenge describes the
+submitted solutions and their results~\cite{iscresults}. SSCD adapts
+self-supervised contrastive training to this task, using augmentations that
+combine images and an entropy term that spreads the descriptors
+apart~\cite{sscd}. ImageTrace uses a published SSCD model without further
+training.
+
+\textbf{Approximate similarity search.} Comparing a query with every stored
+vector becomes expensive as a collection grows. Datar et al.~\cite{datar}
+proposed LSH for Euclidean distance, in which random projections place nearby
+vectors in the same bucket with higher probability than distant ones. Johnson
+et al.~\cite{faiss} showed that optimized GPU search, both exact and
+compressed, can handle collections of a billion vectors.
+
+\textbf{Big data platforms.} Spark provides one engine for batch, interactive
+and iterative workloads~\cite{spark}, and its MLlib library supplies
+distributed learning algorithms~\cite{mllib}, including the Euclidean LSH used
+here~\cite{sparkdocs}. HDFS stores large files as blocks that can be
+distributed over many machines~\cite{hdfs}.
+
+\textbf{Gap addressed.} The works above study descriptors, indexes or platforms
+separately. ImageTrace evaluates them together: it measures a classical hash, a
+learned descriptor and a Spark index on the same images and queries, and
+reports accuracy, candidate volume and running time side by side.

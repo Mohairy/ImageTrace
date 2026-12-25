@@ -1,0 +1,58 @@
+\section{Introduction}
+Images are copied, edited and shared again at a scale that people cannot check
+by hand. A copy may be cropped, rotated, resized or recompressed, so its bytes
+no longer match the original even though a person would recognize it at once.
+Finding the source of such a copy supports copyright checks, the removal of
+duplicates from collections, and the tracing of misleading images.
+
+\subsection{Problem Statement}
+Given a query image and a large reference collection, a system must answer two
+questions: is the query an edited copy of any reference, and if so, which one?
+It must also reject queries that have no source in the collection. This is a
+big data problem in three respects. The input is unstructured and large: the
+54,000 image files processed here occupy 10.93~GB. The work grows with the
+product of queries and references: 2,000 queries against 48,000 references
+already require 96 million comparisons. Finally, the data must pass through
+several dependent stages without losing the identity of any image.
+
+\subsection{Objectives}
+The project was completed within the course schedule, ending on
+26 December 2026. The numerical targets below follow from the shared
+configuration published on 20 December 2026, before the pipeline was completed.
+\begin{enumerate}
+\item \textbf{Data quality:} validate every original image and query with Spark
+and record a status for each. \emph{Target:} 50,000 originals and 4,000
+queries, or 54,000 records.
+\item \textbf{Accuracy:} compare three methods on identical held-out queries
+using Recall@1, Recall@5, precision, recall and $F_1$. \emph{Target:} all three
+methods on 2,000 test queries against 48,000 references.
+\item \textbf{Efficiency:} use Spark LSH to need fewer comparisons than exact
+search, and report the recall lost. \emph{Target:} below the 96 million
+comparisons of exact search.
+\item \textbf{Scalability:} measure search time from 1,000 to 48,000
+references. \emph{Target:} five sizes, three methods and three repetitions, or
+45 trials.
+\item \textbf{Reproducibility:} publish the code, configuration and measured
+results.
+\end{enumerate}
+No accuracy level was set in advance; exact SSCD search serves as the reference
+for the approximate method.
+Section~\ref{sec:outcomes} reports the outcome of each objective.
+
+\subsection{Dataset}
+The project uses \texttt{references\_0.zip}, a public archive of 50,000 JPEG
+images (8.79~GB) from the DISC21 dataset~\cite{disc21}. DISC21 was chosen
+because it was created for image copy detection, is much larger than a toy
+collection, and is the benchmark on which the SSCD model was
+evaluated~\cite{sscd}. The complete reference set contains one million images,
+so one archive gives a realistic workload that still fits on a laptop. The data
+is used here for coursework only.
+
+\subsection{Design Overview and Contributions}
+Spark validates the images in parallel, two feature extractors convert them to
+compact descriptors, HDFS stores the feature files, and three search methods
+are evaluated under one protocol. The contributions are (i) a tested, public
+pipeline for image copy detection, (ii) a fair comparison of three search
+methods, (iii) an analysis that explains the recall lost by Spark LSH from its
+parameters, and (iv) an additional stress test that shows where the methods
+fail.

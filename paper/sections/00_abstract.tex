@@ -1,0 +1,24 @@
+\begin{abstract}
+Edited copies of digital images are hard to trace because cropping, rotation
+and recompression change the file while keeping the visible content. This paper
+presents ImageTrace, a reproducible big data pipeline that decides whether a
+query image is an edited copy of an image in a large collection and identifies
+the source. Three methods are compared on the same data: 64-bit perceptual
+hashing, exact cosine search over pretrained SSCD descriptors, and approximate
+search with locality-sensitive hashing (LSH) in Apache Spark. A collection of
+50,000 DISC21 images was audited and validated with Spark, and Hadoop HDFS
+stores the feature files used by the Spark search. The benchmark contains
+48,000 indexed references and 4,000 generated queries. On the 2,000-query test
+split, Recall@5 was 0.541 for perceptual hashing, 1.000 for exact SSCD and
+0.842 for Spark LSH. LSH removed 59.1\% of the candidate comparisons, yet it was
+slower than exact NumPy search on one laptop. A collision model based on the
+LSH parameters closely predicts both the candidate volume and most of the lost
+recall. The results show that the choice of image representation matters more
+than the choice of search method at this scale, and that reducing comparisons
+does not by itself reduce running time on a single machine.
+\end{abstract}
+
+\begin{IEEEkeywords}
+image copy detection, perceptual hashing, SSCD, Apache Spark, Hadoop HDFS,
+locality-sensitive hashing
+\end{IEEEkeywords}

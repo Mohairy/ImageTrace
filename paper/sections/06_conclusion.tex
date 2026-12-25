@@ -1,0 +1,13 @@
+\section{Conclusion}
+ImageTrace processed 50,000 real images through validation, feature extraction,
+search and evaluation using Spark, HDFS and a pretrained neural network. Exact
+search with SSCD descriptors gave the best accuracy, with Recall@5 of 1.000 and
+$F_1$ of 0.997 on the test split. Spark LSH avoided 59.1\% of the comparisons
+but lowered Recall@5 to 0.842 and was slower on one laptop. A simple collision
+model explained most of this loss.
+
+For a collection of this size, exact search with a strong descriptor is the
+practical choice. Future work should run the pipeline on a multi-node cluster
+with a much larger part of DISC21, test LSH with several projections per key,
+compare it with specialized vector indexes~\cite{faiss}, add a verification
+step for difficult edits, and evaluate copies collected from real use.

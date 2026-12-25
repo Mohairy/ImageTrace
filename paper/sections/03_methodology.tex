@@ -1,0 +1,408 @@
+\section{Methodology}
+\subsection{Project Planning}
+The work was divided into five modules with fixed data contracts, so that each
+stage could be developed and tested independently. Table~\ref{tab:roles}
+lists the modules, Fig.~\ref{fig:gantt} shows the plan, and
+Table~\ref{tab:resources} lists the resources. A pilot with 500 original images
+was run through every stage before the full collection.
+Table~\ref{tab:milestones} gives the milestones. The first two dates come from
+the project repository; they record when work was published and not when it
+began.
+
+
+\begin{table}[t]
+\centering
+\caption{Work modules}
+\label{tab:roles}
+\footnotesize
+\begin{tabular}{p{0.24\columnwidth}p{0.64\columnwidth}}
+\toprule
+Module & Work included \\
+\midrule
+1: Data & Dataset audit, query generation, pHash \\
+2: Spark & Spark ingestion and validation \\
+3: Features & SSCD feature extraction \\
+4: Search & Exact search, Spark LSH, HDFS \\
+5: Evaluation & Thresholds, evaluation, benchmarks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% GANTT CHART: each bar is \bar{row}{start}{end}{label}. One phase is one unit wide.
+% The bars follow the three rubric phases. Change them to match your real dates.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=0.42cm,font=\scriptsize]
+\newcommand{\gbar}[4]{\node[anchor=east] at (-0.05,-#1) {#4};
+  \fill[blue!55!black] (#2,-#1-0.28) rectangle (#3,-#1+0.28);}
+\foreach \p in {0,1,2} \node at (\p+0.5,0.1) {Phase \the\numexpr\p+1\relax};
+\foreach \p in {0,1,2,3} \draw[gray!50] (\p,0.5) -- (\p,-9.6);
+\gbar{1}{0}{0.6}{Idea and objectives}
+\gbar{2}{0.3}{1}{Dataset selection}
+\gbar{3}{1}{1.5}{Plan and design}
+\gbar{4}{1.3}{2}{Data contracts}
+\gbar{5}{2}{2.35}{Spark validation}
+\gbar{6}{2.2}{2.55}{Feature extraction}
+\gbar{7}{2.4}{2.75}{Search and tuning}
+\gbar{8}{2.6}{2.9}{Evaluation}
+\gbar{9}{1.5}{3}{Paper writing}
+\end{tikzpicture}
+\caption{Order of work by course phase. The bars are schematic and do not show
+exact dates.}
+\label{fig:gantt}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Resources and budget}
+\label{tab:resources}
+\footnotesize
+\begin{tabular}{p{0.18\columnwidth}p{0.70\columnwidth}}
+\toprule
+Resource & Details \\
+\midrule
+People & Five student members \\
+Hardware & One laptop, 20 logical cores, NVIDIA RTX 3050 6~GB GPU, at least
+25~GB of free disk space \\
+Software & Spark 3.5.4, Hadoop 3.4.3, Java 17, Python 3.11 and 3.13,
+PyTorch 2.11 with CUDA 12.8 \\
+Cloud & None; all experiments ran locally \\
+Budget & Free software and public data; no cloud cost \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Milestones in December 2026}
+\label{tab:milestones}
+\footnotesize
+\begin{tabular}{p{0.14\columnwidth}p{0.74\columnwidth}}
+\toprule
+Date & Milestone \\
+\midrule
+20 Dec & Shared configuration, data schemas and synthetic test images \\
+23 Dec & Complete pipeline, experiments, demo, robustness test and
+published results \\
+25 Dec & Paper completed \\
+26 Dec & Final submission \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:risks} summarizes the main risks. The technical mitigations
+are implemented in the code or in the experimental protocol.
+
+\begin{table}[t]
+\centering
+\caption{Risk assessment}
+\label{tab:risks}
+\footnotesize
+\begin{tabular}{p{0.36\columnwidth}p{0.52\columnwidth}}
+\toprule
+Risk & Mitigation \\
+\midrule
+Long Spark or GPU job is interrupted & Work saved in chunks with checkpoints;
+the same command resumes \\
+Corrupt or missing images & Kept as records with an error reason and excluded
+from features \\
+GPU runs out of memory & Batch size is halved and the batch is retried \\
+Too many LSH collisions exhaust memory & Collisions estimated first; batches
+above 5 million pairs are refused \\
+Test data influences tuning & Validation and test use disjoint sources;
+settings frozen before testing \\
+Unsafe paths inside the archive & Every member name is checked before
+extraction \\
+Misuse of images or results & Images are not redistributed; results need
+human review \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{System Design}
+Fig.~\ref{fig:architecture} shows the architecture. Each technology was chosen
+for a specific reason:
+\begin{itemize}
+\item \textbf{Apache Spark} reads many files in parallel, retries failed tasks,
+and includes a Euclidean LSH algorithm in MLlib. The same program can run on a
+laptop or a cluster by changing the master setting.
+\item \textbf{Hadoop HDFS} gives Spark a storage layer that can spread blocks
+over more machines when the collection grows.
+\item \textbf{Parquet} is a typed, columnar format that Spark and Python both
+read, so a stage loads only the columns it needs.
+\item \textbf{PyTorch on a GPU} runs the neural network, the one stage that is
+dominated by dense arithmetic.
+\item \textbf{NumPy} provides an exact search that serves as the accuracy
+reference.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=1.05cm,text width=2.05cm},
+  spark/.style={box,fill=orange!22}, store/.style={box,fill=blue!12},
+  comp/.style={box,fill=green!14}, >={Stealth[length=2mm]}]
+\node[store] (raw) {DISC21 archive\\50,000 images};
+\node[comp,right=0.42cm of raw] (man) {Audit, query\\generation (Python)};
+\node[spark,right=0.42cm of man] (val) {Image validation\\(Spark)};
+\node[comp,right=0.42cm of val,yshift=0.75cm] (ph) {pHash\\64-bit hash};
+\node[comp,right=0.42cm of val,yshift=-0.75cm] (ss) {SSCD model\\512-d vector (GPU)};
+\node[store,right=0.42cm of ss] (hd) {Hadoop HDFS\\Parquet features};
+\node[comp,above=0.45cm of hd] (hs) {Hamming search\\(NumPy)};
+\node[spark,right=0.42cm of hd] (lsh) {LSH search\\(Spark)};
+\node[comp,below=0.45cm of hd] (ex) {Exact search\\(NumPy)};
+\node[comp,right=0.42cm of lsh,text width=1.6cm] (ev) {Threshold,\\evaluation};
+\draw[->] (raw)--(man); \draw[->] (man)--(val);
+\draw[->] (val.east)--(ph.west); \draw[->] (val.east)--(ss.west);
+\draw[->] (ph)--(hs); \draw[->] (ss)--(hd); \draw[->] (hd)--(lsh);
+\draw[->] (ss.south) |- (ex.west);
+\draw[->] (hs.east) -| (ev.north); \draw[->] (lsh)--(ev);
+\draw[->] (ex.east) -| (ev.south);
+\end{tikzpicture}
+\caption{System architecture. Orange: Spark; blue: storage; green: Python or
+GPU processing.}
+\label{fig:architecture}
+\end{figure*}
+
+\textbf{Scalability and flexibility.} The pipeline works in chunks and the
+stages communicate only through files with fixed schemas, so one stage can be
+replaced without changing the others. The current deployment has one NameNode
+and one DataNode with replication factor one~\cite{hadoopdocs}, and Spark runs
+in local mode. More DataNodes and a cluster master would be the next step;
+performance on several machines was not measured.
+
+\subsection{Data Lifecycle and Security}
+Fig.~\ref{fig:lifecycle} follows the data from acquisition to visualization.
+Every image keeps one identifier through all stages, so any result can be
+traced back to its file.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=0.2cm,
+  st/.style={draw,rounded corners=2pt,fill=blue!8,align=left,text width=0.86\columnwidth,inner sep=3pt},
+  >={Stealth[length=1.6mm]}]
+\node[st] (a) {\textbf{1. Acquire:} download archive; check names; compute SHA-256};
+\node[st,below=of a] (b) {\textbf{2. Prepare:} assign IDs and splits; generate 4,000 edited queries};
+\node[st,below=of b] (c) {\textbf{3. Validate:} decode 54,000 files in Spark; write metadata Parquet};
+\node[st,below=of c] (d) {\textbf{4. Extract:} 52,000 hashes and 52,000 SSCD vectors};
+\node[st,below=of d] (e) {\textbf{5. Store:} feature Parquet in HDFS; checksum compared};
+\node[st,below=of e] (f) {\textbf{6. Search:} ranked candidates and a status for every query};
+\node[st,below=of f] (g) {\textbf{7. Evaluate and visualize:} metrics, charts, local demo};
+\node[st,below=of g] (h) {\textbf{8. Share or delete:} publish code and metrics; images stay local};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h} \draw[->] (\x)--(\y);
+\end{tikzpicture}
+\caption{Data flow through the project lifecycle.}
+\label{fig:lifecycle}
+\end{figure}
+
+Several measures protect the data. Archive member names are checked for
+absolute paths, parent directories and symbolic links before extraction.
+SHA-256 checksums identify the files and the model, and the checksum of the
+SSCD feature file in HDFS matched the local copy. The HDFS services and the
+demo accept connections only from the same machine. Images, model weights and
+detailed predictions are excluded from the public repository. The data is
+public and contains no user accounts, so encryption at rest was not enabled; a
+deployment with private images would need encryption and access control.
+
+\subsection{Data Pre-Processing}
+\textbf{Splitting and query generation.} A seeded selection assigned 48,000
+originals to the reference index and 2,000 to a held-out pool. Each of the
+validation and test splits has 2,000 queries. Half are matching queries, made
+by applying four edits to 250 indexed images. The other half are nonmatching
+queries made from held-out images. The edits are cropping to 60--80\% of the
+area, resizing to 40--70\% of the original dimensions, rotation by 15--45
+degrees in a random direction, and JPEG recompression at quality 20--50.
+Validation and test use different source images.
+
+\textbf{Missing and corrupt data.} Spark reads the files with its binary
+source and decodes them inside the workers (Listing~\ref{lst:validate}). A left
+join keeps every manifest row, so a missing file becomes a record with the
+reason ``Missing input image'' and is not silently lost. An image that cannot
+be decoded is marked invalid with its error type. Imputation is not
+appropriate, because an image cannot be reconstructed from others; invalid
+images are excluded from feature extraction. In this collection all 54,000
+files were valid, and no two originals had the same SHA-256 value, so no image
+was removed.
+
+\begin{lstlisting}[float=t,caption={Spark image validation (condensed).},label={lst:validate}]
+images = (spark.read.format("binaryFile")
+          .load(paths))
+decoded = spark.createDataFrame(
+    images.select("path", "length", "content")
+          .rdd.mapPartitions(_decode_partition),
+    metadata_schema)
+# A left join keeps rows whose file is missing
+metadata = manifest.join(decoded, "path", "left")
+metadata = metadata.withColumn(
+    "valid", F.coalesce("valid", F.lit(False)))
+\end{lstlisting}
+
+\textbf{Outliers.} The sizes of all 50,000 originals were profiled with the
+interquartile range (IQR) rule, which flags values more than 1.5 IQR outside
+the middle half of the data. Table~\ref{tab:profile} shows the result. The rule
+flags 29.6\% of the heights, but this is not a data error: most images are
+landscape with heights of 680 or 768 pixels, so ordinary portrait images fall
+outside a very narrow range. The real extremes are a few very small or narrow
+images, with a shortest side of 32 pixels. In total, 917 images (1.8\%) have a
+side shorter than the 320-pixel model input and are enlarged. No outlier was
+removed, because a real collection also contains such images and removing them
+would make the task easier.
+
+\begin{table}[t]
+\centering
+\caption{Size profile of the 50,000 original images}
+\label{tab:profile}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Property & Min & Median & Max & IQR & Flagged \\
+\midrule
+Width (px) & 48 & 1,024 & 1,024 & 256 & 1.6\% \\
+Height (px) & 32 & 768 & 1,024 & 88 & 29.6\% \\
+Width/height & 0.06 & 1.33 & 25.00 & 0.51 & 0.9\% \\
+File size (kB) & 1.5 & 164.0 & 724.4 & 112.9 & 1.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Noise.} JPEG artifacts, blur and lost resolution are part of the
+problem being studied, so they were not filtered out. They are added to the
+queries on purpose, and robustness to them is measured.
+
+\textbf{Transformation and feature engineering.} Every image is rotated
+according to its EXIF orientation and converted to RGB. Two features are then
+computed:
+\begin{itemize}
+\item \emph{pHash:} a 64-bit perceptual hash stored as 16 hexadecimal
+characters.
+\item \emph{SSCD:} the image is resized to $320\times320$ pixels, normalized
+with the ImageNet channel means and standard deviations, and passed through the
+network. The 512 output values are checked to be finite and scaled to unit
+length.
+\end{itemize}
+
+\subsection{Feature Models}
+\textbf{Why pHash.} It represents the traditional approach, needs no training
+or GPU, and costs eight bytes per image. The similarity of two hashes with
+Hamming distance $h$ is $1-h/64$.
+
+\textbf{Why SSCD.} General image classifiers are trained to ignore the
+differences between two photographs of the same kind of object. Copy detection
+needs the opposite: descriptors that separate similar but different images and
+stay stable under edits. SSCD was trained for this purpose~\cite{sscd}. The
+project uses the published ResNet-50 \emph{DISC mixup} checkpoint. It is a
+pretrained model whose weights stay frozen; the team did not train or fine-tune
+it. On the GPU, extraction uses batches of 16 and four image-preparation
+threads.
+
+\subsection{Search Methods}
+\textbf{Exact search.} For unit vectors $q$ and $r$, the cosine similarity is
+$s=q^{T}r$ and the Euclidean distance is
+\begin{equation}
+d=\sqrt{2-2s}.
+\label{eq:distance}
+\end{equation}
+Batched NumPy matrix multiplication scores every reference, and the five
+largest scores are returned.
+
+\textbf{Spark LSH.} Equation~\eqref{eq:distance} shows that ranking by cosine
+and by Euclidean distance is equivalent for unit vectors. This allows the use
+of MLlib's \texttt{BucketedRandomProjectionLSH}, which assigns a vector $x$ to
+the bucket
+\begin{equation}
+h(x)=\left\lfloor \frac{v^{T}x}{w} \right\rfloor ,
+\label{eq:lsh}
+\end{equation}
+where $v$ is a random unit vector and $w$ is the bucket length. The method uses
+$L$ independent tables, and a reference becomes a candidate if it shares a
+bucket with the query in at least one table. Listings~\ref{lst:index}
+and~\ref{lst:query} show the two main steps. Candidates are then ranked by
+their exact cosine similarity.
+
+\begin{lstlisting}[float=t,caption={Building the LSH index from HDFS (condensed).},label={lst:index}]
+frame = spark.read.parquet(
+    "hdfs://localhost:9000/imagetrace/"
+    "processed/sscd_features.parquet")
+vectors = frame.withColumn(
+    "features", array_to_vector("embedding"))
+model = BucketedRandomProjectionLSH(
+    inputCol="features", outputCol="hashes",
+    bucketLength=0.01, numHashTables=8,
+    seed=42).fit(vectors)
+# One row per bucket instead of one per pair
+buckets = signatures.groupBy(
+    "table_index", "bucket").agg(
+    F.collect_list("reference_id")
+     .alias("members")).cache()
+\end{lstlisting}
+
+\begin{lstlisting}[float=t,caption={Finding candidates for a query batch (condensed).},label={lst:query}]
+pairs = buckets.join(F.broadcast(query_signatures),
+                     ["table_index", "bucket"])
+candidates = pairs.groupBy("query_id").agg(
+    F.array_distinct(F.flatten(
+        F.collect_list("members")))
+     .alias("candidates"))
+\end{lstlisting}
+
+\textbf{Big data optimizations.} Four choices limit memory and network use.
+(i) Reference identifiers are grouped into bucket lists before the join, which
+avoids shuffling one row for every colliding pair. (ii) The small query table
+is broadcast, so the join does not shuffle the bucket table. (iii) The number of collisions
+is estimated before each search. (iv) Candidates are streamed to the driver by
+query and are never all held in memory at once.
+
+\textbf{Parameters.} Table~\ref{tab:params} lists the settings. The LSH values
+were selected by a small grid search on 200 validation queries.
+
+\begin{table}[t]
+\centering
+\caption{Main parameters}
+\label{tab:params}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+Random seed & 42 \\
+Spark master & \texttt{local[4,4]} \\
+Shuffle partitions & 16 \\
+Driver memory & 2 GB \\
+Validation chunk & 5,000 images \\
+Results per query & 5 \\
+LSH bucket length $w$ (tested) & 0.005, \textbf{0.010} \\
+LSH tables $L$ (tested) & 4, \textbf{8} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Expected LSH Behavior}
+\label{sec:model}
+The collision probability explains what LSH can achieve before it is run. For
+two unit vectors at distance $d$ in $D=512$ dimensions, the projected
+difference is approximately normal with standard deviation
+$\sigma=d/\sqrt{D}$. Following Datar et al.~\cite{datar}, with $c=w/\sigma$ the
+probability that both fall in the same bucket of one table is
+\begin{equation}
+p(d)=2\Phi(c)-1-\frac{2}{\sqrt{2\pi}\,c}\left(1-e^{-c^{2}/2}\right),
+\label{eq:collision}
+\end{equation}
+where $\Phi$ is the standard normal distribution function. The probability of
+becoming a candidate in at least one of $L$ tables is
+\begin{equation}
+P(d)=1-\left(1-p(d)\right)^{L}.
+\label{eq:candidate}
+\end{equation}
+Unrelated SSCD vectors have a mean cosine similarity close to zero, so
+$d\approx\sqrt{2}$. With $w=0.01$ and $L=8$, \eqref{eq:candidate} predicts that
+40.9\% of unrelated references become candidates. Section~\ref{sec:lshresults}
+compares this model with the measurements.
+
+\subsection{Evaluation Protocol}
+Recall@$K$ is the fraction of matching queries whose true source is among the
+first $K$ results. For detection, the best candidate is accepted if its score
+reaches a threshold, and precision, recall and $F_1$ are computed over all
+queries. Each method has its own threshold, chosen to maximize $F_1$ on the
+validation queries and then frozen. The \emph{correct identity rate} also
+requires the accepted reference to be the true source.

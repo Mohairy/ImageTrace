@@ -1,0 +1,83 @@
+\section{Discussion}
+\subsection{Interpretation}
+\textbf{The representation matters most.} Replacing pHash with SSCD raised
+Recall@5 from 0.541 to 1.000 on the same queries. A perceptual hash describes
+the layout of the whole image, so cropping or rotating the image changes most
+of the hash. SSCD was trained to keep its descriptor stable under edits, and
+its mean similarity after rotation (0.647) remains far above that of unrelated
+images (about zero).
+
+\textbf{Why LSH loses matches.} The model in Section~\ref{sec:model} shows that
+the lost recall is a consequence of the parameters and not of a software
+fault. A rotated copy is farther from its source, so it shares a bucket less
+often. The model also shows the limit of this configuration: because 512-dimensional
+projections of unrelated vectors are narrow, a bucket wide enough to catch
+rotated copies also catches about 41\% of all unrelated images. More selective
+schemes, such as combining several projections in one key, would be needed for
+a larger reduction.
+
+\textbf{Why Spark was slower.} LSH made fewer comparisons but took longer, for
+three reasons. The exact search is one dense matrix multiplication, which NumPy
+performs very efficiently, and the whole reference matrix fits in memory. Spark
+adds the cost of scheduling, reading from HDFS, joining and moving data between
+processes. The 41\% of candidates that remain still have to be scored. The very
+slow result for 1,000 references also reflects the start-up of the Java virtual
+machine and other load on the laptop, so it should not be read as a trend.
+Spark is designed for data that exceeds one machine, and this experiment did
+not reach that point. A test on a real cluster is required before claiming any
+speed advantage.
+
+\textbf{Thresholds do not transfer.} In the harder test the correct image was
+usually found but then rejected by the threshold. An application should
+calibrate its threshold on edits like those it expects to see.
+
+\subsection{Contribution to the Community}
+\textbf{Who can benefit.} Photographers and archives can look for edited copies
+of their work, owners of large collections can remove near duplicates, and
+fact-checkers can search for the original of a suspicious image. Students can
+use the project as a worked example of Spark, HDFS and a neural network in one
+pipeline.
+
+\textbf{Public code.} The code can be read at
+\url{https://github.com/Mohairy/ImageTrace}. The repository includes the
+pipeline modules, configuration files, documentation for each stage, automated
+tests with synthetic images that need no download, the measured result tables
+and a local demo. Each module works through fixed file formats. For example,
+another descriptor can be evaluated by writing a Parquet file with the same
+schema.
+
+\textbf{What others can build on.} The collision model lets a user estimate the
+candidate volume and recall of an LSH configuration before running a job. The
+report also publishes a negative result, that LSH on one machine was slower
+than exact search, which can save others from an unsuitable design.
+
+\subsection{Ethical Considerations}
+\textbf{Privacy.} Image matching can be misused to follow people across
+websites. The creators of DISC21 excluded identifiable people from its
+photographs taken from YFCC100M, and its video frames show paid actors who
+agreed to the use of their recordings~\cite{disc21}. ImageTrace searches for
+copies of an image and does not identify people. It should not be applied to
+private photographs without consent.
+
+\textbf{Copyright and data terms.} The images and the model come from their
+publishers and are not redistributed in the repository. Users must obtain them
+from the original sources and follow their terms.
+
+\textbf{Errors and fairness.} A match is evidence and not proof of copying. Exact
+SSCD wrongly accepted 7 of 1,000 unrelated queries, and pHash accepted 223. A
+person should review a match before any action such as removing content. The
+collection may not represent all regions, cultures or kinds of image equally,
+and accuracy for such groups was not measured.
+
+\textbf{Human subjects.} The project did not collect data from people or run
+experiments with participants.
+
+\subsection{Limitations}
+The queries were generated from one archive with four known edits, so the
+perfect recall of exact SSCD applies to this controlled test and not to all
+real-world copies. The SSCD checkpoint was trained on DISC21 data, which may
+favor it here. The harder test is small, with 100 matching queries. All timings
+come from one laptop with other processes running, several are single trials,
+and no multi-machine test was made. The collision model uses the mean
+similarity of each edit and ignores its spread, which may explain the error for
+rotation.

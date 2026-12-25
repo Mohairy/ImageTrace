@@ -1,0 +1,4 @@
+trial,started_utc,features,failures,elapsed_seconds,images_per_second,threads,logical_cpus,imagehash_version,machine
+1,2026-12-25T17:03:49+00:00,52000,0,139.95,371.56,8,16,4.3.2,"AMD Ryzen 7 5800H, 16 logical cores, 32 GB RAM"
+2,2026-12-25T17:06:09+00:00,52000,0,133.246,390.256,8,16,4.3.2,"AMD Ryzen 7 5800H, 16 logical cores, 32 GB RAM"
+3,2026-12-25T17:08:23+00:00,52000,0,132.628,392.074,8,16,4.3.2,"AMD Ryzen 7 5800H, 16 logical cores, 32 GB RAM"

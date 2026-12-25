@@ -1,0 +1,11 @@
+split,bucket_length,num_hash_tables,transformation,query_count,reference_size,recall_at_5,predicted_recall,candidate_count,candidate_fraction,predicted_fraction,index_seconds,search_seconds,batch_size,spark_master,logical_cpus,processor
+validation,0.01,8,all,2000,48000,0.808,0.8242,39213397,0.4085,0.4093,10.571,78.75,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,8,crop,500,48000,0.708,0.75,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,8,resize,500,48000,0.996,1.0,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,8,rotate,500,48000,0.572,0.5938,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,8,jpeg,500,48000,0.956,0.9531,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,16,all,2000,48000,0.936,0.9426,62427230,0.6503,0.6511,2.099,109.001,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,16,crop,500,48000,0.936,0.9375,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,16,resize,500,48000,1.0,1.0,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,16,rotate,500,48000,0.816,0.835,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+validation,0.01,16,jpeg,500,48000,0.992,0.9978,,,,,,64,"local[4,4]",16,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"

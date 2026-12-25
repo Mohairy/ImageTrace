@@ -21,9 +21,19 @@ py -3.11 -m venv .venv
 The requirements pin direct dependencies for the intended Python 3.11 runtime.
 The recorded Spark runs used portable Python 3.11.9, Java 17, and Spark 3.5.4.
 The recorded CUDA SSCD feature extraction used Python 3.13 and PyTorch 2.11
-on the RTX 3050. A clean installation of the whole pinned dependency set in
-one environment remains to be verified. CUDA-specific PyTorch installation
-can be selected for the available GPU.
+on the RTX 3050. The whole pinned dependency set was later installed in one new
+Python 3.11.9 environment on a second Windows computer, where all 29 tests
+passed and the test results were reproduced.
+
+The default Windows PyTorch package runs on the CPU. For an NVIDIA GPU, install
+the CUDA build of the same versions:
+
+```powershell
+.venv\Scripts\python.exe -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+```
+
+On Windows, Spark cannot start when the project path contains parentheses.
+Clone the project into a simple path such as `D:\ImageTrace`.
 
 ## Data and configuration
 
@@ -155,6 +165,18 @@ python -m imagetrace.cli benchmark --config configs/default.yaml
 python experiments/run_preprocessing.py --sizes 500
 python experiments/run_accuracy.py
 ```
+
+Two scripts repeat measurements from the local images and features. The first
+times pHash extraction and the second compares 8 and 16 LSH tables on the
+validation split. The LSH script reads the local feature file and does not need HDFS:
+
+```shell
+python experiments/run_hashing.py --machine "CPU, cores, memory"
+python experiments/run_lsh_tables.py
+```
+
+They write `results/metrics/phash_extraction.csv` and `results/metrics/lsh_tables.csv`.
+`results/metrics/accuracy_rerun.csv` holds the test results from the second computer.
 
 Three scripts rebuild the paper's supporting evidence from saved data:
 

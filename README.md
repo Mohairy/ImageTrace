@@ -3,7 +3,7 @@
 CSCI461 Introduction to Big Data project. ImageTrace detects near-duplicate images
 using pHash with Hamming distance, pretrained SSCD with exact cosine search, and
 SSCD with Spark BucketedRandomProjectionLSH. The benchmark uses a custom
-subset of DISC21 and measure retrieval quality, match detection and scalability.
+subset of DISC21 and measures retrieval quality, match detection and scalability.
 
 ## Setup
 
@@ -156,6 +156,20 @@ python experiments/run_preprocessing.py --sizes 500
 python experiments/run_accuracy.py
 ```
 
+Three scripts rebuild the paper's supporting evidence from saved data:
+
+```shell
+python experiments/profile_images.py data/processed/image_metadata.parquet
+python experiments/predict_lsh.py
+python experiments/make_paper_figures.py
+```
+
+They write `results/metrics/image_profile.csv` (size outliers),
+`results/metrics/lsh_prediction.csv` (expected LSH recall and candidate volume)
+and the charts in `paper/figures/`. The last two need only the published CSV files.
+The published size profile was recomputed with Spark 3.0.0 on Java 8 from sizes
+read directly from the 50,000 images.
+
 Start integrated pipeline runs with the pilot config for every stage. Run
 tests and review pilot output before merging member work.
 
@@ -167,7 +181,8 @@ See [Member 3's workflow](docs/member3.md) for feature extraction,
 the inference benchmark, and cosine similarity analysis.
 See [Member 4's workflow](docs/member4.md) for exact and approximate retrieval
 and [Member 5's workflow](docs/member5.md) for detection and evaluation.
-The IEEE manuscript starts at [paper/main.tex](paper/main.tex).
+The IEEE manuscript starts at [paper/main.tex](paper/main.tex). See
+[how to build it](paper/README.md).
 
 The calibration command selects a separate threshold for each method using
 validation F1. Search uses only image features and IDs. Test evaluation applies
@@ -204,3 +219,8 @@ Spark LSH reduced candidate comparisons by 59.1% on the full test set.
 Local Spark search took longer than NumPy exact search on the tested laptop.
 See `results/metrics/accuracy.csv` and `results/metrics/sscd_retrieval.csv`
 for detailed results after running the experiments.
+
+## License
+
+The code is released under the [MIT License](LICENSE). It does not cover the
+DISC21 images or the SSCD weights, which keep their publishers' own terms.

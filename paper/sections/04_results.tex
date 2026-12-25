@@ -162,6 +162,13 @@ a sample Recall@5 of 0.89, but its median time was 13.78 seconds, compared with
 were 1.74--13.04 seconds for pHash, 1.85--9.95 for exact SSCD and 13.62--30.74
 for LSH.
 
+Exact SSCD appears slower at 25,000 references than at 48,000, although it does
+about half the work. All three trials at 25,000 took 7.13--8.09 seconds and the
+next trial, the first at 48,000, took 9.95; the last two took 2.06 and 1.85.
+Four slow trials in a row suggest a temporary slowdown of the laptop, but its
+cause was not recorded. The 25,000 value should therefore not be read as a
+property of the method.
+
 \begin{table}[t]
 \centering
 \caption{Median search time in seconds (three trials)}
@@ -213,7 +220,7 @@ Spark LSH & .47 & .49 & .319 \\
 \label{sec:outcomes}
 Table~\ref{tab:objectives} compares the results with the targets.
 
-\begin{table}[t]
+\begin{table}[!b]
 \centering
 \caption{Objectives and outcomes}
 \label{tab:objectives}

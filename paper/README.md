@@ -1,11 +1,18 @@
 # IEEE manuscript
 
-`ImageTrace_paper.pdf` is the built paper. It uses a local LaTeX layout in IEEE
-style, not the official IEEEtran class.
+`ImageTrace_paper.pdf` is the built paper. It uses the official IEEEtran class
+in conference mode.
 
 The source starts at `main.tex`, which includes the files in `sections/` and the
-charts in `figures/`. To build it with the official class, upload `main.tex`,
-`sections/` and `figures/` to Overleaf, select `main.tex` as the main document
-and compile using pdfLaTeX.
+charts in `figures/`. To build it locally with TeX Live or MiKTeX, run this from
+the `paper/` folder:
 
-The numerical results come from `results/metrics/`.
+```shell
+latexmk -pdf main.tex
+```
+
+To use Overleaf, upload `main.tex`, `sections/` and `figures/`, select `main.tex`
+as the main document and compile with pdfLaTeX.
+
+The numerical results come from `results/metrics/`. Rebuild the charts from those
+files with `python experiments/make_paper_figures.py`, run from the repository root.

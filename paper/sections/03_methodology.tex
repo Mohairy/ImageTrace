@@ -316,10 +316,10 @@ and by Euclidean distance is equivalent for unit vectors. This allows the use
 of MLlib's \texttt{BucketedRandomProjectionLSH}, which assigns a vector $x$ to
 the bucket
 \begin{equation}
-h(x)=\left\lfloor \frac{v^{T}x}{w} \right\rfloor ,
+h(x)=\left\lfloor \frac{v^{T}x}{w} \right\rfloor .
 \label{eq:lsh}
 \end{equation}
-where $v$ is a random unit vector and $w$ is the bucket length. The method uses
+In \eqref{eq:lsh}, $v$ is a random unit vector and $w$ is the bucket length. The method uses
 $L$ independent tables, and a reference becomes a candidate if it shares a
 bucket with the query in at least one table. Listings~\ref{lst:index}
 and~\ref{lst:query} show the two main steps. Spark only finds the candidates.
@@ -395,8 +395,8 @@ probability that both fall in the same bucket of one table is
 p(d)=2\Phi(c)-1-\frac{2}{\sqrt{2\pi}\,c}\left(1-e^{-c^{2}/2}\right),
 \label{eq:collision}
 \end{equation}
-where $\Phi$ is the standard normal distribution function. The probability of
-becoming a candidate in at least one of $L$ tables is
+where $\Phi$ is the standard normal distribution function. Using \eqref{eq:collision}, the
+probability of becoming a candidate in at least one of $L$ tables is
 \begin{equation}
 P(d)=1-\left(1-p(d)\right)^{L}.
 \label{eq:candidate}

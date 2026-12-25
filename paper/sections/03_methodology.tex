@@ -29,7 +29,7 @@ Module & Work included \\
 \end{table}
 
 % GANTT CHART: each bar is \bar{row}{start}{end}{label}. One phase is one unit wide.
-% The bars follow the three rubric phases. Change them to match your real dates.
+% The bars follow the three course phases and are schematic.
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[x=1.55cm,y=0.42cm,font=\scriptsize]
@@ -124,8 +124,7 @@ Fig.~\ref{fig:architecture} shows the architecture. Each technology was chosen
 for a specific reason:
 \begin{itemize}
 \item \textbf{Apache Spark} reads many files in parallel, retries failed tasks,
-and includes a Euclidean LSH algorithm in MLlib. The same program can run on a
-laptop or a cluster by changing the master setting.
+and includes a Euclidean LSH algorithm in MLlib.
 \item \textbf{Hadoop HDFS} gives Spark a storage layer that can spread blocks
 over more machines when the collection grows.
 \item \textbf{Parquet} is a typed, columnar format that Spark and Python both
@@ -150,7 +149,7 @@ reference.
 \node[comp,right=0.42cm of val,yshift=-0.75cm] (ss) {SSCD model\\512-d vector (GPU)};
 \node[store,right=0.42cm of ss] (hd) {Hadoop HDFS\\Parquet features};
 \node[comp,above=0.45cm of hd] (hs) {Hamming search\\(NumPy)};
-\node[spark,right=0.42cm of hd] (lsh) {LSH search\\(Spark)};
+\node[spark,right=0.42cm of hd] (lsh) {LSH candidates\\(Spark), rerank\\(NumPy, driver)};
 \node[comp,below=0.45cm of hd] (ex) {Exact search\\(NumPy)};
 \node[comp,right=0.42cm of lsh,text width=1.6cm] (ev) {Threshold,\\evaluation};
 \draw[->] (raw)--(man); \draw[->] (man)--(val);
@@ -169,8 +168,11 @@ GPU processing.}
 stages communicate only through files with fixed schemas, so one stage can be
 replaced without changing the others. The current deployment has one NameNode
 and one DataNode with replication factor one~\cite{hadoopdocs}, and Spark runs
-in local mode. More DataNodes and a cluster master would be the next step;
-performance on several machines was not measured.
+in local mode. Moving to a cluster needs more than a new master setting: the
+driver address is fixed to the local machine, the validation stage reads images
+from local paths, and the driver holds all reference vectors for the final
+ranking. These parts would have to change first, and performance on several
+machines was not measured.
 
 \subsection{Data Lifecycle and Security}
 Fig.~\ref{fig:lifecycle} follows the data from acquisition to visualization.
@@ -317,8 +319,10 @@ h(x)=\left\lfloor \frac{v^{T}x}{w} \right\rfloor ,
 where $v$ is a random unit vector and $w$ is the bucket length. The method uses
 $L$ independent tables, and a reference becomes a candidate if it shares a
 bucket with the query in at least one table. Listings~\ref{lst:index}
-and~\ref{lst:query} show the two main steps. Candidates are then ranked by
-their exact cosine similarity.
+and~\ref{lst:query} show the two main steps. Spark only finds the candidates.
+The driver process then computes their exact cosine similarities with NumPy,
+using a reference matrix loaded from the local feature file, and keeps the best
+five. The reported LSH search time includes both steps.
 
 \begin{lstlisting}[float=t,caption={Building the LSH index from HDFS (condensed).},label={lst:index}]
 frame = spark.read.parquet(

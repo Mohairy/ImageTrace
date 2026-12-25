@@ -6,7 +6,7 @@ query image is an edited copy of an image in a large collection and identifies
 the source. Three methods are compared on the same data: 64-bit perceptual
 hashing, exact cosine search over pretrained SSCD descriptors, and approximate
 search with locality-sensitive hashing (LSH) in Apache Spark. A collection of
-50,000 DISC21 images was audited and validated with Spark, and Hadoop HDFS
+50,000 DISC21 images was audited and then validated with Spark, and Hadoop HDFS
 stores the feature files used by the Spark search. The benchmark contains
 48,000 indexed references and 4,000 generated queries. On the 2,000-query test
 split, Recall@5 was 0.541 for perceptual hashing, 1.000 for exact SSCD and

@@ -49,3 +49,7 @@ derby.log
 *.aux
 *.log
 *.synctex.gz
+*.fls
+*.fdb_latexmk
+*.out
+/paper/main.pdf

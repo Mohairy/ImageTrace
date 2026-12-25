@@ -1,6 +1,6 @@
 # ImageTrace AI — Final project status
 
-Updated December 23, 2026.
+Updated December 25, 2026.
 
 ## Implementation
 
@@ -60,7 +60,9 @@ test sources. Frozen detection thresholds reduced recall on the harder edits.
 ## Submission items
 
 The technical implementation and experiments are complete. The manuscript
-requires the actual team names and affiliations, and compilation in Overleaf.
+names all authors with their university email addresses and is compiled with
+the official IEEEtran class. The Gantt chart shows the order of work without
+exact dates. The code is released under the MIT License.
 External deployment remains a separate submission task. Teammates need the
 locally generated features, reference images, model weights and results to
 run the demonstration with the full dataset, or must reproduce them using

@@ -1,0 +1,11 @@
+quantity,group,bucket_length,num_hash_tables,mean_cosine,predicted,measured
+candidate_fraction,unrelated,0.005,4,0.0,0.1216,0.1227
+candidate_fraction,unrelated,0.005,8,0.0,0.2284,0.2292
+candidate_fraction,unrelated,0.01,4,0.0,0.2315,0.2336
+candidate_fraction,unrelated,0.01,8,0.0,0.4093,0.4103
+recall_at_5,crop,0.01,8,0.8439591386318207,0.7507,0.756
+recall_at_5,resize,0.01,8,0.9986005325317383,1.0,1.0
+recall_at_5,rotate,0.01,8,0.6470017352104187,0.5948,0.644
+recall_at_5,jpeg,0.01,8,0.9688270325660706,0.9634,0.968
+candidate_fraction,unrelated,0.01,16,0.0,0.6511,
+recall_at_5,rotate,0.01,16,0.6470017352104187,0.8358,

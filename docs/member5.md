@@ -66,8 +66,9 @@ achieved 89% Recall@5. Its median index time was 3.673 seconds; its
 median search time was 13.775 seconds, compared with 2.058 for exact SSCD.
 The full-index search ranges were 1.742–13.039 seconds for pHash,
 1.853–9.951 seconds for exact SSCD, and 13.618–30.741 seconds for LSH.
-The variable laptop load and JVM warmup affected timing, especially
-the earlier small-index Spark trials. Report the median and range when
+Small-index Spark timings were unstable: the three trials at 1,000 references
+took 20.2, 103.0 and 84.5 seconds. The first was the fastest, so JVM warmup
+does not explain the slow median, and the cause was not recorded. Report the median and range when
 discussing scalability.
 
 The raw trial data are in `results/metrics/scalability.csv`. Median,
